@@ -25,12 +25,13 @@ function formatLeadType(eventType, items) {
 }
 
 function renderItemsHtml(items) {
-  if (!items || !items.length) {
-    return `<div style="padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;color:#64748b;font-size:13px;">No specific hardware or plan items selected.</div>`;
+  const cleanItems = (items || []).filter(item => item && !item._meta);
+  if (!cleanItems.length) {
+    return `<div style="padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;color:#64748b;font-size:13px;">No specific plan items selected.</div>`;
   }
 
   let html = `<table style="width:100%;border-collapse:collapse;margin-top:6px;">`;
-  items.forEach((item, idx) => {
+  cleanItems.forEach((item, idx) => {
     const name = escapeHtml(typeof item === 'string' ? item : (item.name || item.id || JSON.stringify(item)));
     const cat = typeof item === 'object' && item.category ? `<span style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#2563eb;font-weight:700;display:block;">${escapeHtml(item.category)}</span>` : '';
     const price = typeof item === 'object' && item.lease ? `<span style="font-size:13px;font-weight:800;color:#0b1320;">${escapeHtml(item.lease)}</span>` : '';
@@ -51,6 +52,21 @@ function renderItemsHtml(items) {
   return html;
 }
 
+function extractScheduleFromLead(lead) {
+  let meta = null;
+  if (Array.isArray(lead.items)) {
+    meta = lead.items.find(it => it && it._meta && it.type === 'followup_schedule');
+  }
+  return {
+    preferred_date: (meta && meta.preferred_date) || lead.preferred_date || null,
+    preferred_time: (meta && meta.preferred_time) || lead.preferred_time || null,
+    timezone: (meta && meta.timezone) || lead.preferred_timezone || lead.timezone || 'PKT (UTC+05:00)',
+    preferred_method: (meta && meta.preferred_method) || lead.preferred_method || 'Phone',
+    followup_status: (meta && meta.followup_status) || lead.followup_status || ((meta && meta.preferred_date) ? 'Preferred Time Received' : 'Not Scheduled'),
+    appointment_status: (meta && meta.appointment_status) || lead.appointment_status || ((meta && meta.preferred_date) ? 'Requested' : 'Not Requested')
+  };
+}
+
 function generateEmailHtml(lead) {
   const leadType = formatLeadType(lead.event_type, lead.items);
   const name = escapeHtml(lead.contact || lead.business || 'New Prospect');
@@ -62,6 +78,7 @@ function generateEmailHtml(lead) {
   const ref = escapeHtml(lead.ref || `AZ-${lead.id || Date.now()}`);
   const pageUrl = /^https?:\/\//i.test(lead.page_url || '') ? escapeHtml(lead.page_url) : 'https://azorasolution.com/quote';
   const submittedAt = lead.created_at ? new Date(lead.created_at).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'medium' }) + ' (New York time)' : new Date().toUTCString();
+  const schedule = extractScheduleFromLead(lead);
 
   return `
 <!DOCTYPE html>
@@ -104,6 +121,25 @@ function generateEmailHtml(lead) {
           <a href="https://azorasolution.com/dashboard" style="display:inline-block;background:#f1f5f9;color:#0b1320;border:1px solid #cbd5e1;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;">📊 Open Dashboard</a>
         </div>
       </div>
+
+      ${schedule.preferred_date ? `
+      <!-- Preferred Callback Request (Preference, Not Confirmed) -->
+      <div style="margin:0 0 24px;padding:18px 20px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;">
+        <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#166534;letter-spacing:0.12em;">
+          📅 Preferred Callback Requested by Customer
+        </div>
+        <div style="font-size:17px;font-weight:900;color:#0b1320;margin-top:6px;">
+          ${escapeHtml(schedule.preferred_date)} at ${escapeHtml(schedule.preferred_time || 'Convenient Time')}
+          <span style="font-size:12px;color:#475569;font-weight:700;">(${escapeHtml(schedule.timezone)})</span>
+        </div>
+        <div style="font-size:12.5px;color:#166534;margin-top:4px;">
+          Preferred Contact Method: <strong>${escapeHtml(schedule.preferred_method)}</strong> · Follow-Up Status: <strong>${escapeHtml(schedule.followup_status)}</strong>
+        </div>
+        <div style="font-size:11px;color:#854d0e;background:#fef9c3;padding:8px 12px;border-radius:8px;margin-top:10px;line-height:1.5;">
+          ⚠️ <strong>Important Note:</strong> This requested callback time is a <em>customer preference</em> and is <strong>not yet confirmed</strong>. Please review and confirm or reschedule in the Azora Admin Command Center.
+        </div>
+      </div>
+      ` : ''}
 
       <!-- Lead Details Grid -->
       <h3 style="font-size:13px;font-weight:900;color:#0b1320;text-transform:uppercase;letter-spacing:0.12em;margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid #2469EB;">
@@ -203,6 +239,15 @@ const reply = (status, obj) => Response.json(obj, {
 const trim = (value, max) => String(value == null ? '' : value).trim().slice(0, max);
 const validEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 160;
 
+function generateCompactRef() {
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let s = '';
+  for (let i = 0; i < 5; i++) {
+    s += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return 'AZ-' + s;
+}
+
 function normalize(raw, req) {
   const email = trim(raw.email || raw.user_email || raw.mail, 160);
   const contact = trim(raw.contact || raw.fullName || raw.name || raw.customer_name || raw.customerName, 120);
@@ -215,11 +260,8 @@ function normalize(raw, req) {
   }
 
   let ref = trim(raw.ref, 65);
-  if (ref && !/^[a-z0-9_-]{4,65}$/i.test(ref)) {
-    ref = 'AZ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  }
-  if (!ref) {
-    ref = 'AZ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  if (!ref || !/^[a-z0-9_-]{4,65}$/i.test(ref)) {
+    ref = generateCompactRef();
   }
 
   let items = [];
@@ -237,16 +279,52 @@ function normalize(raw, req) {
     items = [{ id: single, name: single, category: 'Direct Selection' }];
   }
 
+  // Extract follow-up scheduling parameters
+  const preferred_date = trim(raw.preferred_date || raw.callback_date || '', 50);
+  const preferred_time = trim(raw.preferred_time || raw.callback_time || '', 50);
+  const preferred_timezone = trim(raw.preferred_timezone || raw.timezone || 'PKT (UTC+05:00)', 50);
+  const preferred_method = trim(raw.preferred_method || raw.contact_method || 'Phone', 50);
+  const followup_status = trim(raw.followup_status || (preferred_date ? 'Preferred Time Received' : 'Not Scheduled'), 50);
+  const appointment_status = trim(raw.appointment_status || (preferred_date ? 'Requested' : 'Not Requested'), 50);
+  const transcript = Array.isArray(raw.transcript) ? raw.transcript.slice(-12) : null;
+  const internal_notes = trim(raw.internal_notes || '', 1000);
+
+  // Push rich scheduling metadata into items array (JSONB compliant)
+  items.push({
+    _meta: true,
+    type: 'followup_schedule',
+    preferred_date,
+    preferred_time,
+    timezone: preferred_timezone,
+    preferred_method,
+    followup_status,
+    appointment_status,
+    confirmed_date: raw.confirmed_date || null,
+    confirmed_time: raw.confirmed_time || null,
+    confirmed_timezone: raw.confirmed_timezone || null,
+    confirmed_at: raw.confirmed_at || null,
+    contacted_at: raw.contacted_at || null,
+    completed_at: raw.completed_at || null,
+    internal_notes,
+    transcript
+  });
+
+  let formattedMessage = message;
+  if (preferred_date && !formattedMessage.includes('[PREFERRED CALLBACK:')) {
+    formattedMessage = `[PREFERRED CALLBACK: ${preferred_date} at ${preferred_time || 'Convenient Time'} (${preferred_timezone}) via ${preferred_method} · Status: Awaiting Team Confirmation]\n\n` + formattedMessage;
+  }
+
   const url = trim(raw.page_url || (req.headers && req.headers.get ? req.headers.get('referer') : ''), 500);
   const userAgent = req.headers && req.headers.get ? trim(req.headers.get('user-agent'), 500) : '';
 
   return {
     ref,
-    event_type: trim(raw.event_type || (items.length ? 'hardware_quote' : 'general_quote'), 64),
+    event_type: trim(raw.event_type || (items.length ? 'general_quote' : 'general_quote'), 64),
     business, contact, email,
     phone,
     locations: trim(raw.locations || '1', 30),
-    message, items,
+    message: formattedMessage,
+    items,
     page_url: /^https?:\/\//i.test(url) ? url : '',
     user_agent: userAgent,
     read: false, email_status: 'sending'
@@ -339,8 +417,8 @@ export default async function handler(request) {
   let saved = { ...lead, id: Date.now() };
 
   // 1. Optional Supabase persistence (non-blocking)
-  const sbUrl = process.env.SUPABASE_URL;
-  const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const sbUrl = process.env.SUPABASE_URL || 'https://ukgaxzxxulyypxhtkzit.supabase.co';
+  const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_b9u2Trz0bGna1iu6j1vhYg_MQAH0XTt';
   if (sbUrl && sbKey) {
     try {
       const existing = await supabaseRequest(sbUrl, sbKey, 'GET', '?select=*&ref=eq.' + encodeURIComponent(lead.ref) + '&limit=1');

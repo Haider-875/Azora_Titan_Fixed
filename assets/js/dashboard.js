@@ -15,7 +15,78 @@ var sb = ready ? window.supabase.createClient(cfg.url, cfg.key, {
 }) : null;
 
 var rows = [], filtered = [], cards = [], editing = null, currentRole = 'admin', currentPermissions = {}, selectedLeadId = null;
+var currentFollowupCat = 'all';
 var realtimeChannel = null;
+
+function extractSchedule(r) {
+  var def = {
+    preferred_date: '',
+    preferred_time: '',
+    timezone: 'PKT (UTC+05:00)',
+    preferred_method: 'WhatsApp',
+    followup_status: 'Not Scheduled',
+    appointment_status: 'Not Requested',
+    confirmed_date: '',
+    confirmed_time: '',
+    confirmed_timezone: 'PKT (UTC+05:00)',
+    confirmed_at: null,
+    contacted_at: null,
+    completed_at: null,
+    internal_notes: '',
+    transcript: []
+  };
+
+  if (r && Array.isArray(r.items)) {
+    var meta = r.items.find(function(it){ return it && typeof it === 'object' && it._meta && it.type === 'followup_schedule'; });
+    if (meta) {
+      return Object.assign({}, def, meta);
+    }
+  }
+
+  // Fallback: check if message has [PREFERRED CALLBACK: ...]
+  var msg = (r && r.message) || '';
+  if (msg.indexOf('[PREFERRED CALLBACK:') !== -1) {
+    var mDate = msg.match(/\[PREFERRED CALLBACK:\s*([^·]+?)\s*at\s*([^·]+?)\s*\(([^)]+)\)\s*via\s*([a-zA-Z]+)/i);
+    if (mDate) {
+      def.preferred_date = mDate[1].trim();
+      def.preferred_time = mDate[2].trim();
+      def.timezone = mDate[3].trim() || 'PKT (UTC+05:00)';
+      def.preferred_method = mDate[4].trim() || 'WhatsApp';
+      def.followup_status = 'Preferred Time Received';
+      def.appointment_status = 'Requested';
+    }
+  }
+
+  return def;
+}
+
+function updateFollowupBadges() {
+  var counts = { all: rows.length, today: 0, upcoming: 0, overdue: 0, unscheduled: 0, confirmed: 0 };
+  var todayStr = new Date().toISOString().slice(0, 10);
+
+  rows.forEach(function (r) {
+    var s = extractSchedule(r);
+    var appt = String(s.appointment_status || '').toLowerCase();
+    var follow = String(s.followup_status || '').toLowerCase();
+    var date = s.confirmed_date || s.preferred_date;
+
+    if (appt === 'confirmed') {
+      counts.confirmed++;
+    }
+    if (!date || follow === 'not scheduled') {
+      counts.unscheduled++;
+    } else if (follow !== 'completed' && follow !== 'cancelled') {
+      if (date === todayStr) counts.today++;
+      else if (date > todayStr) counts.upcoming++;
+      else if (date < todayStr) counts.overdue++;
+    }
+  });
+
+  Object.keys(counts).forEach(function (k) {
+    var badge = $('#cat-badge-' + k);
+    if (badge) badge.textContent = counts[k];
+  });
+}
 
 var $ = function(s){ return document.querySelector(s); };
 var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
@@ -227,6 +298,7 @@ function handleIncomingLead(lead){
   toast('🔔 NEW LEAD: ' + name + ' (' + labelEvent(lead.event_type) + ')', 'ok');
 
   // Update UI components
+  updateFollowupBadges();
   renderStats();
   applyFilters();
   renderReports();
@@ -239,6 +311,7 @@ function handleLeadUpdate(lead){
   var idx = rows.findIndex(function(r){ return String(r.id) === String(lead.id); });
   if (idx !== -1) {
     rows[idx] = Object.assign({}, rows[idx], lead);
+    updateFollowupBadges();
     applyFilters();
     renderNotifications();
   }
@@ -411,10 +484,29 @@ function applyFilters(){
   var q = ($('#search').value || '').toLowerCase().trim();
   var ev = $('#event-filter').value;
   var date = $('#date-filter').value;
+  var todayStr = new Date().toISOString().slice(0, 10);
 
   filtered = rows.filter(function(r){
     if (ev !== 'all' && r.event_type !== ev) return false;
     if (date && new Date(r.created_at).toISOString().slice(0, 10) !== date) return false;
+
+    var s = extractSchedule(r);
+    var targetDate = s.confirmed_date || s.preferred_date;
+    var appt = String(s.appointment_status || '').toLowerCase();
+    var follow = String(s.followup_status || '').toLowerCase();
+
+    if (currentFollowupCat === 'today') {
+      if (!targetDate || targetDate !== todayStr || follow === 'completed' || follow === 'cancelled') return false;
+    } else if (currentFollowupCat === 'upcoming') {
+      if (!targetDate || targetDate <= todayStr || follow === 'completed' || follow === 'cancelled') return false;
+    } else if (currentFollowupCat === 'overdue') {
+      if (!targetDate || targetDate >= todayStr || follow === 'completed' || follow === 'cancelled') return false;
+    } else if (currentFollowupCat === 'unscheduled') {
+      if (targetDate && follow !== 'not scheduled') return false;
+    } else if (currentFollowupCat === 'confirmed') {
+      if (appt !== 'confirmed') return false;
+    }
+
     return !q || [r.business, r.contact, r.email, r.phone, r.ref, r.message, r.locations, JSON.stringify(r.items || [])].join(' ').toLowerCase().indexOf(q) >= 0;
   }).sort(function(a, b){
     return new Date(b.created_at) - new Date(a.created_at);
@@ -424,9 +516,13 @@ function applyFilters(){
 }
 
 function formatItemsCell(items){
-  if (!items || !items.length) return 'General quote';
+  if (!items || !items.length) return 'General enquiry';
   if (Array.isArray(items)) {
-    return items.map(function(x){
+    var clean = items.filter(function(x){
+      return !(x && typeof x === 'object' && x._meta);
+    });
+    if (!clean.length) return 'General enquiry / proposal';
+    return clean.map(function(x){
       if (typeof x === 'string') return x;
       return x.name || x.id || JSON.stringify(x);
     }).join(', ');
@@ -440,8 +536,9 @@ function renderTable(){
   var body2 = $('#lead-body-2');
 
   if (!filtered.length) {
-    body.innerHTML = '<tr><td colspan="6" class="empty">No matching leads</td></tr>';
-    if (body2) body2.innerHTML = body.innerHTML;
+    var emptyRow = '<tr><td colspan="8" class="empty">No matching leads</td></tr>';
+    body.innerHTML = emptyRow;
+    if (body2) body2.innerHTML = emptyRow;
     return;
   }
 
@@ -453,6 +550,46 @@ function renderTable(){
       ? '<span style="color:#059669;font-size:9px;font-weight:800;" title="Email sent to sales@azorasolution.com">✉ Sent</span>'
       : (r.email_status === 'failed' ? '<span style="color:#dc2626;font-size:9px;font-weight:800;" title="Email delivery error">✉ Failed</span>' : '');
 
+    var s = extractSchedule(r);
+
+    // Preferred callback cell
+    var callbackCell = s.preferred_date
+      ? '<div><b>📅 ' + esc(s.preferred_date) + '</b></div>' +
+        '<small>' + esc(s.preferred_time || 'Anytime') + ' · ' + esc(s.preferred_method || 'WhatsApp') + ' (' + esc(s.timezone || 'PKT') + ')</small>'
+      : '<span style="color:var(--muted);font-size:11px;">Not requested</span>';
+
+    // Follow-up status pill
+    var followPill = '';
+    var fSt = s.followup_status || 'Not Scheduled';
+    if (fSt === 'Confirmed') {
+      followPill = '<span class="status-pill confirmed">✓ Confirmed</span>';
+    } else if (fSt === 'Contacted') {
+      followPill = '<span class="status-pill contacted">📞 Contacted</span>';
+    } else if (fSt === 'Completed') {
+      followPill = '<span class="status-pill completed">✓ Completed</span>';
+    } else if (fSt === 'Cancelled') {
+      followPill = '<span class="status-pill inactive">✕ Cancelled</span>';
+    } else if (fSt === 'Preferred Time Received' || fSt === 'Awaiting Team Confirmation') {
+      followPill = '<span class="status-pill" style="background:#fef3c7;color:#b45309;">⏳ Awaiting Confirmation</span>';
+    } else {
+      followPill = '<span class="status-pill" style="background:#f1f5f9;color:#64748b;">Not Scheduled</span>';
+    }
+
+    // Appointment status pill
+    var apptPill = '';
+    var aSt = s.appointment_status || 'Not Requested';
+    if (aSt === 'Confirmed') {
+      apptPill = '<span class="status-pill confirmed">✓ Confirmed</span>';
+    } else if (aSt === 'Requested') {
+      apptPill = '<span class="status-pill" style="background:#fef3c7;color:#b45309;">⏳ Requested</span>';
+    } else if (aSt === 'Rescheduled') {
+      apptPill = '<span class="status-pill rescheduled">📅 Rescheduled</span>';
+    } else if (aSt === 'Cancelled') {
+      apptPill = '<span class="status-pill inactive">✕ Cancelled</span>';
+    } else {
+      apptPill = '<span class="status-pill" style="background:#f1f5f9;color:#64748b;">—</span>';
+    }
+
     return '<tr style="' + (isUnread ? 'background:rgba(36,105,235,0.03);' : '') + '">' +
       '<td>' +
         '<div class="customer">' +
@@ -460,28 +597,30 @@ function renderTable(){
           '<div>' +
             '<b>' + unreadDot + esc(name) + '</b>' +
             '<small>' + esc(r.business || '') + '</small>' +
+            '<div style="margin-top:3px;"><span style="font-family:monospace;font-size:10px;font-weight:800;color:var(--brand);">' + esc(r.ref || '—') + '</span></div>' +
           '</div>' +
         '</div>' +
       '</td>' +
       '<td>' +
-        '<div>' + esc(r.email || '—') + '</div>' +
-        '<small>' + esc(r.phone || '') + '</small>' +
+        '<div><a href="mailto:' + esc(r.email || '') + '" style="color:inherit;text-decoration:none;">' + esc(r.email || '—') + '</a></div>' +
+        '<small><a href="tel:' + esc(r.phone || '') + '" style="color:var(--muted);text-decoration:none;">' + esc(r.phone || '') + '</a></small>' +
+        (r.locations ? '<small>' + esc(r.locations) + ' loc</small>' : '') +
       '</td>' +
       '<td>' +
         '<b>' + esc(formatItemsCell(r.items)) + '</b>' +
-        '<small>' + esc(r.locations ? r.locations + ' location(s)' : '') + '</small>' +
-      '</td>' +
-      '<td>' +
-        '<em>' + esc(labelEvent(r.event_type)) + '</em>' +
+        '<div><em>' + esc(labelEvent(r.event_type)) + '</em></div>' +
         '<div style="margin-top:2px;">' + emailStatusPill + '</div>' +
       '</td>' +
+      '<td>' + callbackCell + '</td>' +
+      '<td>' + followPill + '</td>' +
+      '<td>' + apptPill + '</td>' +
       '<td>' +
         '<b>' + esc(fmtDate(r.created_at)) + '</b>' +
-        '<small>' + esc(r.ref || '') + '</small>' +
+        '<small>' + esc(fmtRelative(r.created_at)) + '</small>' +
       '</td>' +
       '<td>' +
         '<div class="flex gap-2">' +
-          '<button class="small-btn" data-view="' + esc(r.id) + '">View</button>' +
+          '<button class="small-btn primary" data-view="' + esc(r.id) + '">Review</button>' +
           '<button class="small-btn danger" data-delete-lead="' + esc(r.id) + '">Delete</button>' +
         '</div>' +
       '</td>' +
@@ -499,6 +638,38 @@ function renderTable(){
       b.onclick = function(){ deleteLead(b.dataset.deleteLead); };
     });
   });
+}
+
+async function saveLeadSchedule(id, updates){
+  var r = rows.find(function(x){ return String(x.id) === String(id); });
+  if (!r) return false;
+  if (!Array.isArray(r.items)) r.items = [];
+
+  var metaIdx = r.items.findIndex(function(it){
+    return it && typeof it === 'object' && it._meta && it.type === 'followup_schedule';
+  });
+
+  var existingMeta = metaIdx >= 0 ? r.items[metaIdx] : { _meta: true, type: 'followup_schedule' };
+  var newMeta = Object.assign({}, existingMeta, updates, { updated_at: new Date().toISOString() });
+
+  if (metaIdx >= 0) {
+    r.items[metaIdx] = newMeta;
+  } else {
+    r.items.push(newMeta);
+  }
+
+  if (sb) {
+    var res = await sb.from('azora_leads').update({ items: r.items }).eq('id', id);
+    if (res.error) {
+      toast('Failed to save follow-up: ' + res.error.message, 'err');
+      return false;
+    }
+  }
+
+  updateFollowupBadges();
+  applyFilters();
+  toast('Follow-up details saved successfully.', 'ok');
+  return true;
 }
 
 async function deleteLead(id){
@@ -523,6 +694,7 @@ async function deleteLead(id){
   rows = rows.filter(function(x){ return String(x.id) !== String(id); });
   selectedLeadId = null;
   $('#lead-drawer').classList.remove('open');
+  updateFollowupBadges();
   renderStats();
   applyFilters();
   renderReports();
@@ -544,9 +716,11 @@ function openLead(id){
   var event = labelEvent(r.event_type);
   var email = r.email || '—';
   var phone = r.phone || '—';
+  var cleanPhone = phone ? phone.replace(/[^0-9]/g, '') : '';
   var location = r.locations ? r.locations + ' location(s)' : '1 location';
   var date = fmtDate(r.created_at);
   var message = r.message || 'No message provided.';
+  var s = extractSchedule(r);
 
   var emailStatusPill = r.email_status === 'sent'
     ? '<span class="status-pill active">✓ Sent to sales@azorasolution.com (' + fmtDate(r.email_sent_at) + ')</span>'
@@ -554,10 +728,14 @@ function openLead(id){
       ? '<span class="status-pill inactive">⚠️ Email Delivery Failed (' + esc(r.email_error || 'Error') + ')</span>'
       : '<span class="status-pill" style="background:#fef3c7;color:#b45309;">⏳ Email Pending</span>');
 
+  var cleanItems = (Array.isArray(r.items) ? r.items : []).filter(function(it){
+    return !(it && typeof it === 'object' && it._meta);
+  });
+
   var itemsHtml = '';
-  if (Array.isArray(r.items) && r.items.length) {
+  if (cleanItems.length) {
     itemsHtml = '<div style="display:flex;flex-direction:column;gap:6px;">' +
-      r.items.map(function(item){
+      cleanItems.map(function(item){
         if (typeof item === 'object') {
           return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;">' +
             '<div><b>' + esc(item.name || item.id) + '</b><small style="display:block;color:var(--muted);">' + esc(item.category || '') + '</small></div>' +
@@ -571,6 +749,22 @@ function openLead(id){
     itemsHtml = '<div style="padding:10px;color:var(--muted);font-size:12px;">' + esc(formatItemsCell(r.items)) + '</div>';
   }
 
+  // Build Conversation Transcript HTML if available
+  var transcriptHtml = '';
+  if (Array.isArray(s.transcript) && s.transcript.length) {
+    transcriptHtml = '<div class="lead-section-title">Chatbot Conversation Transcript</div>' +
+      '<div style="background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">' +
+        s.transcript.map(function(m){
+          var isUser = m.role === 'user';
+          return '<div style="align-self:' + (isUser ? 'flex-end' : 'flex-start') + ';max-width:85%;padding:8px 12px;border-radius:10px;font-size:11.5px;line-height:1.45;' +
+            (isUser ? 'background:#2469EB;color:#fff;' : 'background:var(--panel);border:1px solid var(--line);color:var(--ink);') + '">' +
+            '<div style="font-size:9px;font-weight:800;opacity:0.75;margin-bottom:2px;">' + (isUser ? 'Customer' : 'Azora AI') + '</div>' +
+            esc(m.content) +
+          '</div>';
+        }).join('') +
+      '</div>';
+  }
+
   $('#lead-drawer-title').textContent = name;
   var st = $('#lead-drawer-status');
   if (st) st.textContent = event;
@@ -582,16 +776,80 @@ function openLead(id){
       '<div class="lead-avatar">' + esc(initials(name)) + '</div>' +
       '<div style="flex:1;">' +
         '<div class="lead-profile-name">' + esc(name) + '</div>' +
-        '<div class="lead-profile-sub">' + esc(r.business || 'Individual customer') + '</div>' +
+        '<div class="lead-profile-sub">' + esc(r.business || 'Individual customer') + ' · Ref: <span style="font-family:monospace;font-weight:800;color:var(--brand);">' + esc(r.ref || '—') + '</span></div>' +
       '</div>' +
-      '<div style="display:flex;gap:6px;">' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        (cleanPhone ? '<a href="https://wa.me/' + esc(cleanPhone) + '" target="_blank" class="small-btn" style="background:#22c55e;color:#fff;border-color:#16a34a;text-decoration:none;">WhatsApp</a>' : '') +
         (r.phone ? '<a href="tel:' + esc(r.phone) + '" class="small-btn" style="text-decoration:none;">📞 Call</a>' : '') +
         (r.email ? '<a href="mailto:' + esc(r.email) + '" class="small-btn primary" style="text-decoration:none;">✉ Email</a>' : '') +
       '</div>' +
     '</div>' +
 
+    // Preferred Follow-Up Card (Customer preference only)
+    '<div class="lead-section-title">Customer Preferred Callback (Preference Only)</div>' +
+    '<div style="padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">' +
+      '<div class="lead-info-grid" style="margin-bottom:10px;">' +
+        infoCard('Requested Date', s.preferred_date || 'Not specified') +
+        infoCard('Requested Time', s.preferred_time || 'Anytime') +
+        infoCard('Contact Method', s.preferred_method || 'WhatsApp') +
+        infoCard('Timezone', s.timezone || 'PKT (UTC+05:00)') +
+      '</div>' +
+      '<div style="padding:9px 12px;background:#fef3c7;border:1px solid #fde68a;border-radius:9px;font-size:11px;color:#92400e;line-height:1.45;">' +
+        '⚠️ <strong>Customer Preference Only:</strong> This is a requested callback time. It is <strong>NOT</strong> an officially confirmed appointment until accepted and confirmed below.' +
+      '</div>' +
+    '</div>' +
+
+    // Confirmed Appointment & Team Follow-Up Workflow Panel
+    '<div class="lead-section-title">Team Appointment &amp; Follow-Up Workflow</div>' +
+    '<div style="padding:15px;background:var(--soft);border:1px solid var(--line);border-radius:14px;">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">' +
+        '<div>' +
+          '<label style="display:block;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px;">Follow-Up Status</label>' +
+          '<select id="drawer-followup-status" class="input" style="width:100%;height:38px;background:var(--panel);">' +
+            ['Not Scheduled', 'Preferred Time Received', 'Awaiting Team Confirmation', 'Confirmed', 'Contacted', 'Completed', 'Cancelled'].map(function(opt){
+              return '<option value="' + esc(opt) + '" ' + (s.followup_status === opt ? 'selected' : '') + '>' + esc(opt) + '</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+        '<div>' +
+          '<label style="display:block;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px;">Appointment Status</label>' +
+          '<select id="drawer-appointment-status" class="input" style="width:100%;height:38px;background:var(--panel);">' +
+            ['Not Requested', 'Requested', 'Confirmed', 'Rescheduled', 'Cancelled'].map(function(opt){
+              return '<option value="' + esc(opt) + '" ' + (s.appointment_status === opt ? 'selected' : '') + '>' + esc(opt) + '</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">' +
+        '<div>' +
+          '<label style="display:block;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px;">Confirmed Date</label>' +
+          '<input type="date" id="drawer-confirmed-date" class="input" style="width:100%;height:38px;background:var(--panel);" value="' + esc(s.confirmed_date || s.preferred_date || '') + '" />' +
+        '</div>' +
+        '<div>' +
+          '<label style="display:block;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px;">Confirmed Time</label>' +
+          '<input type="text" id="drawer-confirmed-time" class="input" style="width:100%;height:38px;background:var(--panel);" placeholder="e.g. 3:00 PM" value="' + esc(s.confirmed_time || s.preferred_time || '') + '" />' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">' +
+        '<button type="button" class="small-btn primary" id="btn-wf-confirm" style="background:#059669;border-color:#059669;color:#fff;">✓ Confirm Callback</button>' +
+        '<button type="button" class="small-btn" id="btn-wf-reschedule" style="background:#f59e0b;border-color:#f59e0b;color:#fff;">📅 Reschedule</button>' +
+        '<button type="button" class="small-btn" id="btn-wf-contacted">📞 Mark Contacted</button>' +
+        '<button type="button" class="small-btn" id="btn-wf-completed">✓ Mark Completed</button>' +
+      '</div>' +
+
+      '<div>' +
+        '<label style="display:block;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px;">Internal Team Notes</label>' +
+        '<textarea id="drawer-internal-notes" class="input" style="width:100%;min-height:75px;background:var(--panel);padding:10px;font-size:12px;" placeholder="Add internal notes on requirements, call outcome, next steps...">' + esc(s.internal_notes || '') + '</textarea>' +
+      '</div>' +
+      '<div style="margin-top:10px;display:flex;justify-content:flex-end;">' +
+        '<button type="button" class="btn blue" id="btn-save-followup">Save Follow-Up &amp; Notes</button>' +
+      '</div>' +
+    '</div>' +
+
     '<div class="lead-section-title">Notification Status</div>' +
-    '<div style="padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;">' +
+    '<div style="padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;">' +
       '<div>' + emailStatusPill + '</div>' +
       '<button class="small-btn" id="toggle-read-btn">' + (r.read ? 'Mark as Unread' : 'Mark as Read') + '</button>' +
     '</div>' +
@@ -604,13 +862,105 @@ function openLead(id){
       infoCard('Submitted', date) +
     '</div>' +
 
-    '<div class="lead-section-title">Requested Items & Services</div>' +
+    '<div class="lead-section-title">Requested Services / Products</div>' +
     '<div class="lead-request">' + itemsHtml + '</div>' +
 
     '<div class="lead-section-title">Customer Message</div>' +
     '<div class="lead-message">' + esc(message) + '</div>' +
 
+    transcriptHtml +
+
     (r.page_url ? '<div style="margin-top:16px;font-size:10px;color:var(--muted);word-break:break-all;"><strong>Source:</strong> ' + esc(r.page_url) + '</div>' : '');
+
+  // Bind Workflow Action Buttons
+  var btnConfirm = $('#btn-wf-confirm');
+  if (btnConfirm) {
+    btnConfirm.onclick = async function(){
+      var cDate = $('#drawer-confirmed-date').value || s.preferred_date || new Date().toISOString().slice(0, 10);
+      var cTime = $('#drawer-confirmed-time').value || s.preferred_time || '3:00 PM';
+      $('#drawer-followup-status').value = 'Confirmed';
+      $('#drawer-appointment-status').value = 'Confirmed';
+      $('#drawer-confirmed-date').value = cDate;
+      $('#drawer-confirmed-time').value = cTime;
+      await saveLeadSchedule(id, {
+        followup_status: 'Confirmed',
+        appointment_status: 'Confirmed',
+        confirmed_date: cDate,
+        confirmed_time: cTime,
+        confirmed_at: new Date().toISOString(),
+        internal_notes: $('#drawer-internal-notes').value.trim()
+      });
+      openLead(id);
+    };
+  }
+
+  var btnReschedule = $('#btn-wf-reschedule');
+  if (btnReschedule) {
+    btnReschedule.onclick = async function(){
+      var newDate = prompt('Enter new confirmed callback date (YYYY-MM-DD):', $('#drawer-confirmed-date').value || s.preferred_date || new Date().toISOString().slice(0, 10));
+      if (!newDate) return;
+      var newTime = prompt('Enter new confirmed callback time (e.g. 4:00 PM):', $('#drawer-confirmed-time').value || '4:00 PM');
+      if (!newTime) return;
+
+      $('#drawer-appointment-status').value = 'Rescheduled';
+      $('#drawer-confirmed-date').value = newDate;
+      $('#drawer-confirmed-time').value = newTime;
+
+      await saveLeadSchedule(id, {
+        appointment_status: 'Rescheduled',
+        confirmed_date: newDate,
+        confirmed_time: newTime,
+        rescheduled_at: new Date().toISOString(),
+        internal_notes: ($('#drawer-internal-notes').value.trim() ? $('#drawer-internal-notes').value.trim() + '\n' : '') +
+          '[' + new Date().toLocaleDateString() + '] Rescheduled callback to ' + newDate + ' at ' + newTime + ' (Original preference: ' + (s.preferred_date || 'None') + ')'
+      });
+      openLead(id);
+    };
+  }
+
+  var btnContacted = $('#btn-wf-contacted');
+  if (btnContacted) {
+    btnContacted.onclick = async function(){
+      $('#drawer-followup-status').value = 'Contacted';
+      await saveLeadSchedule(id, {
+        followup_status: 'Contacted',
+        contacted_at: new Date().toISOString(),
+        internal_notes: $('#drawer-internal-notes').value.trim()
+      });
+      openLead(id);
+    };
+  }
+
+  var btnCompleted = $('#btn-wf-completed');
+  if (btnCompleted) {
+    btnCompleted.onclick = async function(){
+      $('#drawer-followup-status').value = 'Completed';
+      await saveLeadSchedule(id, {
+        followup_status: 'Completed',
+        completed_at: new Date().toISOString(),
+        internal_notes: $('#drawer-internal-notes').value.trim()
+      });
+      openLead(id);
+    };
+  }
+
+  var btnSaveNotes = $('#btn-save-followup');
+  if (btnSaveNotes) {
+    btnSaveNotes.onclick = async function(){
+      btnSaveNotes.disabled = true;
+      btnSaveNotes.textContent = 'Saving…';
+      await saveLeadSchedule(id, {
+        followup_status: $('#drawer-followup-status').value,
+        appointment_status: $('#drawer-appointment-status').value,
+        confirmed_date: $('#drawer-confirmed-date').value,
+        confirmed_time: $('#drawer-confirmed-time').value,
+        internal_notes: $('#drawer-internal-notes').value.trim()
+      });
+      btnSaveNotes.disabled = false;
+      btnSaveNotes.textContent = 'Save Follow-Up & Notes';
+      openLead(id);
+    };
+  }
 
   var toggleBtn = $('#toggle-read-btn');
   if (toggleBtn) {
@@ -668,6 +1018,7 @@ async function loadLeads(){
     return;
   }
   rows = r.data || [];
+  updateFollowupBadges();
   renderStats();
   applyFilters();
   renderReports();
@@ -1315,6 +1666,15 @@ $('#report-month').onchange = renderReports;
 $('#search').oninput = applyFilters;
 $('#event-filter').onchange = applyFilters;
 $('#date-filter').onchange = applyFilters;
+
+$$('.followup-tab').forEach(function(b){
+  b.onclick = function(){
+    $$('.followup-tab').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    currentFollowupCat = b.dataset.followupCat || 'all';
+    applyFilters();
+  };
+});
 $('#close-drawer').onclick = function(){ $('#lead-drawer').classList.remove('open'); };
 $('#lead-drawer').onclick = function(e){ if (e.target.id === 'lead-drawer') $('#lead-drawer').classList.remove('open'); };
 $('#new-card').onclick = function(){ openCard(); };

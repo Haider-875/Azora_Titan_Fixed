@@ -109,16 +109,12 @@
     // Chat Window
     var windowHtml =
       '<div id="azora-chat-window" role="dialog" aria-label="Azora AI Assistant Chat Window">' +
-        // Header
+        // Header (Minimal Icon-Only Branding)
         '<div class="chat-header">' +
-          '<div class="chat-header-brand">' +
+          '<div class="chat-header-brand" aria-label="Azora AI Assistant">' +
             '<div class="chat-avatar-ai">' +
               ICONS.azoraAi +
               '<span class="chat-live-dot"></span>' +
-            '</div>' +
-            '<div class="chat-header-info">' +
-              '<h3>Azora AI Assistant</h3>' +
-              '<span>Active · Answers in 1s</span>' +
             '</div>' +
           '</div>' +
           '<div class="chat-header-actions">' +
@@ -128,13 +124,13 @@
           '</div>' +
         '</div>' +
 
-        // Suggestion Chips
+        // Suggestion Chips (Software, Web, SEO, AI, Callback, Proposal)
         '<div class="chat-suggestions-bar">' +
           '<button type="button" class="chat-chip" data-query="What website development plans do you offer?">Website Plans</button>' +
           '<button type="button" class="chat-chip" data-query="How does the Local SEO & Google Maps Pack work?">SEO & Maps</button>' +
           '<button type="button" class="chat-chip" data-query="What AI Automation solutions do you build?">AI Automation</button>' +
-          '<button type="button" class="chat-chip" data-query="Show me commercial POS hardware terminals">POS Hardware</button>' +
-          '<button type="button" class="chat-chip" data-query="I would like to request a quote">Get a Quote</button>' +
+          '<button type="button" class="chat-chip" data-query="I would like to schedule a callback with your team">Schedule Callback</button>' +
+          '<button type="button" class="chat-chip" data-query="I would like to request an official proposal">Request Proposal</button>' +
         '</div>' +
 
         // Messages Box
@@ -273,8 +269,6 @@
       bubble.appendChild(buildWebsitePlansCards());
     } else if (action === 'show_marketing_plans') {
       bubble.appendChild(buildMarketingPlansCards());
-    } else if (action === 'show_hardware') {
-      bubble.appendChild(buildHardwareCards());
     } else if (action === 'show_lead_form') {
       bubble.appendChild(buildLeadCaptureForm(context));
     }
@@ -364,51 +358,53 @@
     return wrap;
   }
 
-  // Interactive Hardware Cards
-  function buildHardwareCards() {
-    var prods = [
-      { id: 'clover-station-duo', name: 'Clover Station Duo', lease: '$84.99/mo', desc: 'Dual-Screen Countertop' },
-      { id: 'audrey-a7', name: 'Audrey A7 Bundle', lease: '$79.99/mo', desc: '21.5" Touch POS Bundle' },
-      { id: 'pax-a920-pro', name: 'PAX A920 Pro', lease: '$54.99/mo', desc: 'Wireless Android Handheld' },
-      { id: 'clover-flex', name: 'Clover Flex', lease: '$39.99/mo', desc: 'Mobile Handheld POS' },
-      { id: 'dejavoo-z9', name: 'Dejavoo Z9', lease: '$34.99/mo', desc: 'Long-Battery 4G PIN Pad' }
-    ];
-
-    var wrap = document.createElement('div');
-    wrap.className = 'chat-cards-grid';
-
-    prods.forEach(function (p) {
-      var card = document.createElement('div');
-      card.className = 'chat-hardware-card';
-      card.innerHTML =
-        '<div class="chat-card-top">' +
-          '<span class="chat-card-title">' + esc(p.name) + '</span>' +
-          '<span class="chat-card-price">' + esc(p.lease) + '</span>' +
-        '</div>' +
-        '<div class="chat-card-desc">' + esc(p.desc) + '</div>' +
-        '<a href="/get-a-quote?hardware=' + encodeURIComponent(p.id) + '" class="chat-card-action">' +
-          '<span>Quote Terminal</span>' + ICONS.arrowRight +
-        '</a>';
-      wrap.appendChild(card);
-    });
-
-    return wrap;
+  function getDefaultTomorrowDate() {
+    var d = new Date();
+    d.setDate(d.getDate() + 1);
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
   }
 
-  // Inline Lead Capture Form (Strictly shown only when requested)
+  // Inline Lead Capture Form with Smart Follow-Up Callback Scheduling
   function buildLeadCaptureForm(extraNote) {
     var box = document.createElement('div');
     box.className = 'chat-lead-box';
 
+    var tomorrowDate = getDefaultTomorrowDate();
+
     box.innerHTML =
-      '<h4>Request Your Official Proposal</h4>' +
-      '<p class="text-[11px] text-white/60 mb-2">Leave your contact details and an engineering specialist will prepare your custom quote:</p>' +
+      '<h4>Request Proposal &amp; Schedule Callback</h4>' +
+      '<p class="text-[11px] text-white/60 mb-2">Leave your contact details and let us know your preferred time to connect:</p>' +
       '<form onsubmit="return false;">' +
         '<input type="text" class="chat-lead-field" name="name" placeholder="Full Name *" required />' +
         '<input type="email" class="chat-lead-field" name="email" placeholder="Work Email *" required />' +
-        '<input type="tel" class="chat-lead-field" name="phone" placeholder="Phone Number" />' +
+        '<input type="tel" class="chat-lead-field" name="phone" placeholder="Phone / WhatsApp Number *" required />' +
+        '<div style="margin-top:6px;margin-bottom:3px;font-size:10.5px;font-weight:700;color:#93c5fd;">Preferred Callback Details</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+          '<input type="date" class="chat-lead-field" name="preferred_date" id="chat-pref-date" value="' + tomorrowDate + '" />' +
+          '<input type="text" class="chat-lead-field" name="preferred_time" id="chat-pref-time" placeholder="Time (e.g. 3:00 PM)" value="3:00 PM" />' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+          '<select class="chat-lead-field" name="preferred_method" style="background:#0e1726;color:#fff;">' +
+            '<option value="WhatsApp" selected>Via WhatsApp</option>' +
+            '<option value="Phone">Via Phone Call</option>' +
+            '<option value="Email">Via Email</option>' +
+          '</select>' +
+          '<select class="chat-lead-field" name="preferred_timezone" style="background:#0e1726;color:#fff;">' +
+            '<option value="PKT (UTC+05:00)" selected>PKT (UTC+05:00)</option>' +
+            '<option value="EST (UTC-05:00)">EST (UTC-05:00)</option>' +
+            '<option value="CST (UTC-06:00)">CST (UTC-06:00)</option>' +
+            '<option value="PST (UTC-08:00)">PST (UTC-08:00)</option>' +
+            '<option value="GMT/UTC">GMT / UTC</option>' +
+          '</select>' +
+        '</div>' +
+        '<label style="display:flex;align-items:center;gap:6px;font-size:10.5px;color:rgba(255,255,255,0.7);margin:4px 0 6px;cursor:pointer;">' +
+          '<input type="checkbox" name="skip_schedule" id="chat-skip-schedule" /> Contact anytime (no fixed callback)' +
+        '</label>' +
         '<textarea class="chat-lead-field resize-none" name="message" rows="2" placeholder="Project requirements or questions..."></textarea>' +
-        '<button type="button" class="chat-lead-submit">Submit Proposal Request</button>' +
+        '<button type="button" class="chat-lead-submit">Submit Proposal &amp; Callback Request</button>' +
       '</form>';
 
     var btn = box.querySelector('.chat-lead-submit');
@@ -419,14 +415,26 @@
       var email = form.email.value.trim();
       var phone = form.phone.value.trim();
       var message = form.message.value.trim();
+      var skipSchedule = form.skip_schedule && form.skip_schedule.checked;
+      var preferredDate = skipSchedule ? '' : (form.preferred_date ? form.preferred_date.value : '');
+      var preferredTime = skipSchedule ? '' : (form.preferred_time ? form.preferred_time.value.trim() : '');
+      var timezone = form.preferred_timezone ? form.preferred_timezone.value : 'PKT (UTC+05:00)';
+      var preferredMethod = form.preferred_method ? form.preferred_method.value : 'WhatsApp';
 
       if (!name || !email || !email.includes('@')) {
         alert('Please enter your full name and a valid email address.');
         return;
       }
+      if (!phone) {
+        alert('Please enter your phone or WhatsApp number for the callback.');
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = 'Submitting...';
+
+      var followupStatus = preferredDate ? 'Preferred Time Received' : 'Not Scheduled';
+      var appointmentStatus = preferredDate ? 'Requested' : 'Not Requested';
 
       var payload = {
         event_type: 'contact_request',
@@ -435,33 +443,51 @@
         email: email,
         phone: phone,
         message: message + (extraNote ? ' [Context: ' + extraNote + ']' : ''),
+        preferred_date: preferredDate,
+        preferred_time: preferredTime,
+        preferred_timezone: timezone,
+        preferred_method: preferredMethod,
+        followup_status: followupStatus,
+        appointment_status: appointmentStatus,
+        transcript: chatState.history.slice(-10),
         items: []
       };
 
       try {
+        var res = null;
         if (window.AZStore && typeof window.AZStore.saveLead === 'function') {
-          var res = await window.AZStore.saveLead(payload);
-          box.innerHTML =
-            '<div class="chat-lead-success">' +
-              '<div class="flex items-center justify-center gap-1.5 font-bold mb-1">' + ICONS.check + ' Request Received!</div>' +
-              '<div class="text-[11px] text-white/80">Thank you, <strong>' + esc(name) + '</strong>. Reference: <span class="font-mono text-emerald-400">' + esc((res && res.ref) || 'AZ-PROPOSAL') + '</span>. We will follow up shortly.</div>' +
-            '</div>';
+          res = await window.AZStore.saveLead(payload);
         } else {
-          await fetch('/api/lead', {
+          var resp = await fetch('/api/lead', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          box.innerHTML =
-            '<div class="chat-lead-success">' +
-              '<div class="flex items-center justify-center gap-1.5 font-bold mb-1">' + ICONS.check + ' Request Received!</div>' +
-              '<div class="text-[11px] text-white/80">Thank you. An Azora specialist will contact you at <strong>' + esc(email) + '</strong>.</div>' +
-            '</div>';
+          if (!resp.ok) throw new Error('Server returned status ' + resp.status);
+          res = await resp.json();
         }
+
+        var refNum = (res && res.ref) || 'AZ-SUBMITTED';
+        var scheduleSummary = preferredDate
+          ? '<div style="margin:8px 0;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;font-size:11px;text-align:left;line-height:1.5;">' +
+              '<div><span style="color:rgba(255,255,255,0.5);">Preferred Callback:</span> <strong>' + esc(preferredDate) + (preferredTime ? ' at ' + esc(preferredTime) : '') + ' (' + esc(timezone) + ')</strong></div>' +
+              '<div><span style="color:rgba(255,255,255,0.5);">Contact Method:</span> <strong>' + esc(preferredMethod) + '</strong></div>' +
+            '</div>' +
+            '<div style="margin-top:6px;padding:8px 10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.28);border-radius:8px;font-size:10.5px;color:#fde68a;text-align:left;line-height:1.4;">' +
+              '⚠️ <strong>Please note:</strong> Your callback time is a preference and is not yet officially confirmed. Our team will review your request and confirm the follow-up accordingly.' +
+            '</div>'
+          : '<div class="text-[11px] text-white/80 mt-1">Thank you. An Azora specialist will contact you shortly via <strong>' + esc(preferredMethod) + '</strong>.</div>';
+
+        box.innerHTML =
+          '<div class="chat-lead-success">' +
+            '<div class="flex items-center justify-center gap-1.5 font-bold mb-1" style="color:#10b981;">' + ICONS.check + ' Request Received!</div>' +
+            '<div class="text-[12px] font-semibold text-white/90">Reference: <span style="font-family:monospace;color:#38bdf8;font-weight:800;">' + esc(refNum) + '</span></div>' +
+            scheduleSummary +
+          '</div>';
       } catch (e) {
         btn.disabled = false;
-        btn.textContent = 'Submit Proposal Request';
-        alert('Unable to submit inquiry. Please email us at sales@azorasolution.com');
+        btn.textContent = 'Retry Submission';
+        alert('Unable to submit inquiry. Please email us directly at sales@azorasolution.com or call (984) 388-8298.');
       }
     });
 
@@ -550,7 +576,7 @@
         if (data && data.reply) {
           appendAIMessage(data.reply, data.action, data.context);
         } else {
-          appendAIMessage('How can we assist your business with websites, SEO, or commercial POS hardware today?');
+          appendAIMessage('How can we assist your business with websites, SEO, or AI automation today?');
         }
       }
     } catch (err) {
@@ -576,7 +602,7 @@
 
     appendAIMessage(
       "Hello! I am Azora's AI assistant.\n\n" +
-      "How can I help with your website, SEO, AI automation, or POS hardware today?"
+      "How can I help with your website development, Local SEO, AI automation, or custom business solutions today?"
     );
   }
 

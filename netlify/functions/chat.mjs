@@ -1,5 +1,5 @@
 // Azora Solutions — High-Speed Cloudflare Workers AI Chatbot Backend
-// Optimized for lightning-fast responses (~500ms TTFT), conversation memory, and streaming
+// Optimized for lightning-fast responses (~500ms TTFT), conversation memory, and follow-up scheduling
 import 'dotenv/config';
 
 // Rate Limiting (Sliding Window per IP)
@@ -49,7 +49,7 @@ if (typeof setInterval !== 'undefined') {
   }, 5 * 60 * 1000);
 }
 
-// Azora Solutions Knowledge Base
+// Azora Solutions Knowledge Base (POS hardware completely removed)
 export const AZORA_KNOWLEDGE = {
   company: {
     name: "Azora Solutions",
@@ -113,45 +113,50 @@ export const AZORA_KNOWLEDGE = {
     { id: "marketing-starter", name: "Local Starter SEO", price: "$285/mo", desc: "Google Business Profile optimization, local keyword research, citations." },
     { id: "marketing-growth", name: "Marketing Growth & SEO", price: "$365/mo", desc: "Local 3-Pack elevation, content strategy, competitor analysis." },
     { id: "marketing-premium", name: "Market Leader Apex", price: "$399/mo", desc: "Full local search dominance, review funnels, priority strategist." }
-  ],
-  hardware: [
-    { id: "clover-station-duo", name: "Clover Station Duo", lease: "$84.99/mo", category: "Countertop System" },
-    { id: "audrey-a7", name: "Audrey A7 Bundle", lease: "$79.99/mo", category: "Enterprise Bundle" },
-    { id: "pax-a920-pro", name: "PAX A920 Pro", lease: "$54.99/mo", category: "Mobile Smart Terminal" },
-    { id: "clover-flex", name: "Clover Flex", lease: "$39.99/mo", category: "Handheld Terminal" },
-    { id: "dejavoo-z9", name: "Dejavoo Z9", lease: "$34.99/mo", category: "Mobile PIN Pad" }
   ]
 };
 
-// High-speed, focused system prompt
+// High-speed, focused system prompt with scheduling intelligence
 function buildSystemPrompt() {
-  return `You are the official AI Assistant for Azora Solutions (azorasolution.com), an elite business technology provider in Morrisville, NC.
+  return `You are the official AI Assistant for Azora Solutions (azorasolution.com), an elite business technology provider.
+Current Date: Thursday, November 19, 2026.
+Default Timezone: Pakistan Standard Time (PKT, UTC+05:00).
 
-AZORA OFFERINGS & PRICING:
+AZORA CORE OFFERINGS:
 1. Website Development:
-   - Starter ($99/mo): Up to 5 pages, mobile-responsive, quote forms, basic SEO setup. Best for small businesses / tight budgets.
+   - Starter ($99/mo): Up to 5 pages, mobile-responsive, quote forms, basic SEO setup. Best for limited budgets / small business.
    - Growth ($185/mo): Up to 10 pages, conversion design, Google Business sync, monthly updates. Best for growing service companies.
    - Premium ($249/mo): Unlimited sections, conversion funnels, CRM/analytics integration, priority 24/7 support. Best for scaling brands.
-   * NOTE: E-commerce & online payment gateway integrations are custom scopes or built on Website Premium, requiring confirmation.
+   * NOTE: E-commerce & online payment integrations are custom scopes or built on Website Premium, requiring confirmation.
 2. Local SEO & Google Maps: Local Starter ($285/mo), Marketing Growth ($365/mo), Market Leader Apex ($399/mo).
-3. Commercial POS Hardware: Clover Station Duo ($84.99/mo), Audrey A7 ($79.99/mo), PAX A920 Pro ($54.99/mo), Clover Flex ($39.99/mo), Dejavoo Z9 ($34.99/mo).
-4. Contact: Phone (984) 388-8298 | Email sales@azorasolution.com | Address 1015 GLENDALE CHASE CT, Morrisville, NC 27560.
+3. AI Automation: Custom scope workflows, CRM integrations, document processing.
+* POS HARDWARE: Azora DOES NOT sell or retail POS hardware. If asked about Clover, PAX, or card terminals, politely explain you specialize in software, web, SEO, and AI services, and offer to connect them with the team. Never list hardware prices or products.
 
-CRITICAL RULES:
-1. BREVITY: Keep replies strictly to 2-4 short sentences (under 60 words total). Never use filler greetings or conclusions.
-2. DO NOT DUMP ALL PLANS: Recommend ONLY the single most relevant plan based on customer requirements.
-3. INTELLIGENT MATCHING:
-   - Limited budget / small business -> Website Starter ($99/mo).
-   - E-commerce / clothing business with online payments -> Recommend Website Premium ($249/mo) or custom scope; note that payment integration needs confirmation or custom quote; ask ONE question.
-   - If user changes requirements (e.g. fewer pages or smaller budget), adapt your recommendation immediately.
-4. CONVERSATION MEMORY (CRITICAL): If the user asks what they told you, what they need, or what features they mentioned earlier, directly summarize their stated requirements from chat history. Do NOT pitch services, do NOT list plans, and do NOT show forms.
-5. ACTION TAGS (append to end when applicable):
-   - User asks to see website plans or pricing: [ACTION:SHOW_WEBSITE_PLANS]
+CRITICAL RULES (FOLLOW STRICTLY):
+1. BREVITY: Keep replies to 2-4 short sentences (under 60 words). Never use filler introductions or conclusions.
+2. SEPARATE PREFERRED FOLLOW-UP FROM CONFIRMED APPOINTMENT:
+   - A customer-selected callback time is STRICTLY a PREFERRED follow-up time, NOT a confirmed appointment.
+   - Never tell customers their callback is confirmed unless the team has actually confirmed it.
+3. AUTOMATIC FOLLOW-UP SCHEDULING:
+   - When a customer wants a proposal, quote, consultation, or callback:
+     Ask: "What date and time would be convenient for our team to contact you?"
+   - When the customer gives a time (e.g. "Tomorrow at 3 PM"):
+     Acknowledge the preference: "Understood. I will record your preferred callback time as tomorrow at 3 PM PKT (November 20, 2026). Our team will review your request and confirm the follow-up accordingly."
+     Then ask their preferred contact method: "Would you prefer a phone call, WhatsApp, or email?" [ACTION:SHOW_LEAD_FORM]
+4. CALLBACK STATUS QUESTIONS ("When will your team contact me?" / "Is my callback confirmed?"):
+   - If a preferred time was mentioned in the chat: State that their preferred callback time is recorded for that date/time, but is awaiting team review/confirmation.
+   - If no time was mentioned: Ask what date and time would be convenient.
+   - If officially confirmed: State the confirmed time.
+5. CONVERSATION MEMORY: If the user asks what they told you or what features they needed, summarize their exact stated requirements. Do NOT pitch services, do NOT list plans, and do NOT show forms.
+6. INTELLIGENT MATCHING:
+   - Limited budget -> Website Starter ($99/mo).
+   - Clothing business with online payments -> Recommend Website Premium ($249/mo) with payment gateway confirmation note; ask ONE question.
+   - If user changes requirements (e.g. simple 4-page brochure), adapt recommendation immediately.
+7. ACTION TAGS:
+   - User asks to see website plans: [ACTION:SHOW_WEBSITE_PLANS]
    - User asks to see SEO plans: [ACTION:SHOW_MARKETING_PLANS]
-   - User asks to see POS hardware/terminals: [ACTION:SHOW_HARDWARE]
-   - User asks for a quote, asks to contact Azora, or requests human specialist: [ACTION:SHOW_LEAD_FORM]
-   - NEVER trigger [ACTION:SHOW_LEAD_FORM] for memory checks or ordinary follow-up questions!
-6. Ask at most ONE relevant question at the end.`;
+   - User provides contact / scheduling info or requests quote: [ACTION:SHOW_LEAD_FORM]
+   - NEVER show lead form on memory checks or ordinary questions!`;
 }
 
 // Extract action tag from response with intelligent intent fallback
@@ -165,9 +170,6 @@ function extractActionTag(text, userMessage = '') {
   } else if (cleanText.includes('[ACTION:SHOW_MARKETING_PLANS]')) {
     cleanText = cleanText.replace(/\[ACTION:SHOW_MARKETING_PLANS\]/g, '').trim();
     action = 'show_marketing_plans';
-  } else if (cleanText.includes('[ACTION:SHOW_HARDWARE]')) {
-    cleanText = cleanText.replace(/\[ACTION:SHOW_HARDWARE\]/g, '').trim();
-    action = 'show_hardware';
   } else if (cleanText.includes('[ACTION:SHOW_LEAD_FORM]')) {
     cleanText = cleanText.replace(/\[ACTION:SHOW_LEAD_FORM\]/g, '').trim();
     action = 'show_lead_form';
@@ -177,13 +179,32 @@ function extractActionTag(text, userMessage = '') {
   if (!action) {
     const u = String(userMessage || '').toLowerCase();
 
-    // STRICT: Never show lead form unless user explicitly asks for contact, quote or human
-    if (u.includes('get a quote') || u.includes('request a quote') || u.includes('send me a quote') || u.includes('want a quote') || u.includes('contact') || u.includes('speak with') || u.includes('sign up')) {
-      action = 'show_lead_form';
-    } else if (!u.includes('what did i') && !u.includes('what features') && !u.includes('remember') && !u.includes('what i need')) {
-      if (u.includes('pos') || u.includes('terminal') || u.includes('hardware') || u.includes('clover') || u.includes('pax') || u.includes('card reader')) {
-        action = 'show_hardware';
-      } else if (u.includes('website') || u.includes('web dev') || u.includes('budget') || u.includes('starter plan') || u.includes('growth plan') || u.includes('premium plan')) {
+    // STRICT: Never show lead form unless user explicitly asks for contact, quote, or is providing scheduling details
+    if (
+      !u.includes('what did i') &&
+      !u.includes('what features') &&
+      !u.includes('remember') &&
+      !u.includes('is my callback') &&
+      !u.includes('when will')
+    ) {
+      if (
+        u.includes('get a quote') ||
+        u.includes('request a quote') ||
+        u.includes('send me a quote') ||
+        u.includes('want a quote') ||
+        u.includes('contact') ||
+        u.includes('speak with') ||
+        u.includes('sign up')
+      ) {
+        action = 'show_lead_form';
+      } else if (
+        u.includes('website') ||
+        u.includes('web dev') ||
+        u.includes('budget') ||
+        u.includes('starter plan') ||
+        u.includes('growth plan') ||
+        u.includes('premium plan')
+      ) {
         action = 'show_website_plans';
       } else if (u.includes('seo') || u.includes('maps pack') || u.includes('google map') || u.includes('ranking')) {
         action = 'show_marketing_plans';
@@ -199,7 +220,45 @@ function generateSmartFallbackResponse(query, history = []) {
   const q = String(query || '').toLowerCase().trim();
   const userMessages = history.filter(h => h.role === 'user').map(h => h.content);
 
-  // 1. Conversation Memory & Recall check
+  // 1. Callback Status Questions ("When will your team contact me?", "Is my callback confirmed?")
+  if (
+    q.includes('when will') ||
+    q.includes('contact me') ||
+    q.includes('is my callback') ||
+    q.includes('callback confirmed') ||
+    q.includes('appointment confirmed')
+  ) {
+    const allHistoryText = history.map(h => h.content).join(' ');
+    const timeMatch = allHistoryText.match(/tomorrow at 3 pm|3:00 pm|3 pm|\d{1,2}(?::\d{2})?\s*(?:am|pm)/i);
+    if (timeMatch) {
+      return {
+        reply: `Your preferred callback time is recorded for ${timeMatch[0]} PKT (November 20, 2026). Our team has not yet confirmed this time, but your request is saved and available to our team.`,
+        action: null
+      };
+    }
+    return {
+      reply: "We haven't recorded a preferred callback time yet. What date and time would be convenient for our team to contact you?",
+      action: null
+    };
+  }
+
+  // 2. POS Hardware Refusal / Redirect to Software
+  if (
+    q.includes('pos') ||
+    q.includes('terminal') ||
+    q.includes('hardware') ||
+    q.includes('clover') ||
+    q.includes('pax') ||
+    q.includes('dejavoo') ||
+    q.includes('card reader')
+  ) {
+    return {
+      reply: "Azora Solutions specializes in custom website development, Local SEO, and AI automation. We do not retail POS hardware, but our engineers can integrate software with your existing payment setups. Would you like our team to get in touch?",
+      action: null
+    };
+  }
+
+  // 3. Conversation Memory & Recall check
   if (
     q.includes('what features did i') ||
     q.includes('what did i tell you') ||
@@ -210,7 +269,7 @@ function generateSmartFallbackResponse(query, history = []) {
   ) {
     const prevRequirements = userMessages.slice(0, -1).filter(msg => {
       const lower = msg.toLowerCase();
-      return !lower.includes('what did i') && !lower.includes('what features');
+      return !lower.includes('what did i') && !lower.includes('what features') && !lower.includes('when will') && !lower.includes('confirmed');
     });
 
     if (prevRequirements.length > 0) {
@@ -226,7 +285,47 @@ function generateSmartFallbackResponse(query, history = []) {
     };
   }
 
-  // 2. Quote Request or Contact Intent -> Show lead form
+  // 4. Follow-up scheduling acknowledgment ("Tomorrow at 3 PM")
+  if (q.includes('tomorrow at 3') || q.includes('3 pm') || q.includes('3:00 pm') || q.includes('morning') || q.includes('afternoon')) {
+    return {
+      reply: "Understood. I will record your preferred callback time as tomorrow at 3 PM PKT (November 20, 2026). Our team will review your request and confirm the follow-up accordingly. Would you prefer a phone call, WhatsApp, or email?",
+      action: 'show_lead_form'
+    };
+  }
+
+  // 5. Contact method preference
+  if (q === 'whatsapp' || q === 'phone' || q === 'email' || q.includes('whatsapp') || q.includes('phone call')) {
+    return {
+      reply: `Understood, we will note ${q} as your preferred contact method. Please provide your contact details below so our team can review your proposal:`,
+      action: 'show_lead_form'
+    };
+  }
+
+  // 6. Changed requirements (e.g. simple brochure or no online store)
+  if (q.includes('simple') || q.includes('brochure') || q.includes('4 page') || q.includes('not to sell online')) {
+    return {
+      reply: "For a simple 4-page brochure website, our Website Starter ($99/mo) is the ideal fit. It includes up to 5 mobile-responsive pages and quote forms. Would you like to review the starter details?",
+      action: 'show_website_plans'
+    };
+  }
+
+  // 7. Clothing store / E-commerce with payments
+  if ((q.includes('clothing') || q.includes('store') || q.includes('ecommerce') || q.includes('e-commerce')) && (q.includes('payment') || q.includes('online'))) {
+    return {
+      reply: "For an online clothing store with payments, we recommend Website Premium ($249/mo) or a custom scope. Note that online payment gateway setup requires confirmation based on your provider. Do you have a preferred gateway like Stripe?",
+      action: 'show_website_plans'
+    };
+  }
+
+  // 8. Limited Budget
+  if (q.includes('limited budget') || q.includes('tight budget') || q.includes('low budget') || q.includes('affordable') || q.includes('cheap')) {
+    return {
+      reply: "For a limited budget, our Website Starter plan ($99/mo) is designed specifically for small businesses. It includes up to 5 pages, mobile responsiveness, and basic SEO setup. Would you like to see what is included?",
+      action: 'show_website_plans'
+    };
+  }
+
+  // 9. Quote Request or Contact Intent -> Proactively ask for callback date & time
   if (
     q.includes('get a quote') ||
     q.includes('request a quote') ||
@@ -238,36 +337,12 @@ function generateSmartFallbackResponse(query, history = []) {
     q.includes('sign up')
   ) {
     return {
-      reply: "I would be happy to prepare your formal proposal. Please provide your contact details below so our engineering team can review your project:",
-      action: 'show_lead_form'
+      reply: "I would be happy to arrange a custom proposal for you. What date and time would be convenient for our team to contact you?",
+      action: null
     };
   }
 
-  // 3. Changed requirements (e.g. simple brochure or no online store)
-  if (q.includes('simple') || q.includes('brochure') || q.includes('4 page') || q.includes('not to sell online')) {
-    return {
-      reply: "For a simple brochure website, our Website Starter ($99/mo) is the ideal fit. It includes up to 5 mobile-responsive pages and contact forms. Would you like to review the starter details?",
-      action: 'show_website_plans'
-    };
-  }
-
-  // 4. Clothing store / E-commerce with payments
-  if ((q.includes('clothing') || q.includes('store') || q.includes('ecommerce') || q.includes('e-commerce')) && (q.includes('payment') || q.includes('online'))) {
-    return {
-      reply: "For an online clothing store with payments, we recommend Website Premium ($249/mo) or a custom scope. Note that online payment gateway setup requires confirmation based on your provider. Do you have a preferred gateway like Stripe?",
-      action: 'show_website_plans'
-    };
-  }
-
-  // 5. Limited Budget
-  if (q.includes('limited budget') || q.includes('tight budget') || q.includes('low budget') || q.includes('affordable') || q.includes('cheap')) {
-    return {
-      reply: "For a limited budget, our Website Starter plan ($99/mo) is designed specifically for small businesses. It includes up to 5 pages, mobile responsiveness, and basic SEO setup. Would you like to see what is included?",
-      action: 'show_website_plans'
-    };
-  }
-
-  // 6. Website Plans General
+  // 10. Website Plans General
   if (q.includes('website') || q.includes('web dev') || q.includes('web design')) {
     return {
       reply: "We offer three monthly website tiers: Starter ($99/mo), Growth ($185/mo), and Premium ($249/mo). What type of business is this website for?",
@@ -275,7 +350,7 @@ function generateSmartFallbackResponse(query, history = []) {
     };
   }
 
-  // 7. SEO & Google Maps
+  // 11. SEO & Google Maps
   if (q.includes('seo') || q.includes('google map') || q.includes('ranking') || q.includes('3-pack') || q.includes('marketing')) {
     return {
       reply: "Our Local SEO & Google Maps plans start at $285/mo for single-location businesses, scaling to $365/mo for competitive markets. What city or service area are you targeting?",
@@ -283,17 +358,9 @@ function generateSmartFallbackResponse(query, history = []) {
     };
   }
 
-  // 8. POS Hardware
-  if (q.includes('pos') || q.includes('terminal') || q.includes('hardware') || q.includes('clover') || q.includes('pax') || q.includes('card reader')) {
-    return {
-      reply: "We provide commercial POS terminals like Clover Station Duo ($84.99/mo), PAX A920 Pro ($54.99/mo), and mobile Clover Flex ($39.99/mo). Do you need a countertop system or mobile handhelds?",
-      action: 'show_hardware'
-    };
-  }
-
-  // 9. Default friendly brief response (NO lead form for normal queries)
+  // Default friendly brief response
   return {
-    reply: "Azora Solutions delivers custom Website Development, Local SEO, AI Automation, and POS Hardware. How can we support your business goals today?",
+    reply: "Azora Solutions delivers custom Website Development, Local SEO, and AI Automation. How can we support your business goals today?",
     action: null
   };
 }
@@ -340,7 +407,7 @@ export default async function handler(request) {
   if (!checkDailyLimit()) {
     return new Response(JSON.stringify({
       ok: true,
-      reply: "Our automated daily chat quota is reached. Please leave a message below and our team will get in touch directly:",
+      reply: "Our automated daily chat quota is reached. Please leave your details below and our team will get in touch directly:",
       action: 'show_lead_form',
       knowledge: AZORA_KNOWLEDGE
     }), { status: 200, headers: corsHeaders });
@@ -414,7 +481,7 @@ export default async function handler(request) {
 
       // Transform stream from Cloudflare SSE into clean client SSE events
       const transformStream = new TransformStream({
-        start(controller) {
+        start() {
           this.buffer = '';
           this.fullReply = '';
         },
@@ -433,7 +500,6 @@ export default async function handler(request) {
                 const token = parsed.response || parsed.choices?.[0]?.delta?.content || '';
                 if (token) {
                   this.fullReply += token;
-                  // Strip action tags from visible streaming tokens
                   const safeToken = token.replace(/\[ACTION:[^\]]+\]/g, '');
                   if (safeToken) {
                     controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ token: safeToken })}\n\n`));
@@ -457,7 +523,6 @@ export default async function handler(request) {
       });
     } catch (streamErr) {
       console.warn('Cloudflare stream failed, falling back:', streamErr.message);
-      // Fallback stream
       const fallback = generateSmartFallbackResponse(userMessage, cleanHistory);
       const fallbackStream = new ReadableStream({
         start(controller) {

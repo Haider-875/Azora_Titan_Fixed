@@ -476,6 +476,11 @@
   box-sizing: border-box;
 }
 
+.chat-lead-field option {
+  background: #0b1320;
+  color: #ffffff;
+}
+
 .chat-lead-field:focus {
   border-color: #38BDF8;
   background: rgba(255, 255, 255, 0.08);

@@ -20,6 +20,25 @@
     try {
       if (window.supabase && window.AZ_SUPABASE_CONFIG && window.AZ_SUPABASE_CONFIG.url && window.AZ_SUPABASE_CONFIG.key) {
         var sb = window._azSbClient || (window._azSbClient = window.supabase.createClient(window.AZ_SUPABASE_CONFIG.url, window.AZ_SUPABASE_CONFIG.key));
+        var itemsWithMeta = Array.isArray(leadData.items) ? leadData.items.slice() : [];
+        if (leadData.preferred_date) {
+          itemsWithMeta.push({
+            _meta: true,
+            type: 'followup_schedule',
+            preferred_date: leadData.preferred_date,
+            preferred_time: leadData.preferred_time,
+            timezone: leadData.preferred_timezone || 'PKT (UTC+05:00)',
+            preferred_method: leadData.preferred_method || 'Phone',
+            followup_status: leadData.followup_status || 'Preferred Time Received',
+            appointment_status: leadData.appointment_status || 'Requested',
+            transcript: leadData.transcript || null
+          });
+        }
+        var msg = leadData.message || '';
+        if (leadData.preferred_date && !msg.includes('[PREFERRED CALLBACK:')) {
+          msg = '[PREFERRED CALLBACK: ' + leadData.preferred_date + ' at ' + (leadData.preferred_time || 'Convenient Time') + ' (' + (leadData.preferred_timezone || 'PKT') + ') via ' + (leadData.preferred_method || 'Phone') + ' · Status: Awaiting Team Confirmation]\n\n' + msg;
+        }
+
         var res = await sb.from('azora_leads').insert([{
           ref: leadData.ref,
           event_type: leadData.event_type,
@@ -28,8 +47,8 @@
           email: leadData.email,
           phone: leadData.phone,
           locations: leadData.locations,
-          message: leadData.message,
-          items: leadData.items,
+          message: msg,
+          items: itemsWithMeta,
           page_url: leadData.page_url,
           user_agent: navigator.userAgent
         }]);
@@ -41,10 +60,20 @@
     return false;
   }
 
+  function generateCompactRef() {
+    var chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    var s = '';
+    for (var i = 0; i < 5; i++) {
+      s += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return 'AZ-' + s;
+  }
+
   window.AZStore = {
     configured: function () { return true; },
+    generateRef: generateCompactRef,
     saveLead: async function (payload) {
-      var ref = payload.ref || 'AZ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      var ref = payload.ref || generateCompactRef();
       if (inFlight.has(ref)) return inFlight.get(ref);
 
       var work = (async function () {
@@ -59,7 +88,15 @@
           message: payload.message || '',
           items: Array.isArray(payload.items) ? payload.items : [],
           page_url: location.href,
-          website: '' // anti-bot honeypot (always empty for humans)
+          website: '', // anti-bot honeypot (always empty for humans)
+          // Follow-up scheduling
+          preferred_date: payload.preferred_date || '',
+          preferred_time: payload.preferred_time || '',
+          preferred_timezone: payload.preferred_timezone || payload.timezone || 'PKT (UTC+05:00)',
+          preferred_method: payload.preferred_method || 'Phone',
+          followup_status: payload.followup_status || (payload.preferred_date ? 'Preferred Time Received' : 'Not Scheduled'),
+          appointment_status: payload.appointment_status || (payload.preferred_date ? 'Requested' : 'Not Requested'),
+          transcript: payload.transcript || null
         };
 
         // Cache immediately in browser
