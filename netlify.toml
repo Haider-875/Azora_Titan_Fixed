@@ -2,13 +2,13 @@
   publish = "."
   functions = "netlify/functions"
 
-[functions]
-  node_bundler = "esbuild"
-  timeout = 26
-
 [build.environment]
+  NODE_VERSION = "20"
   SECRETS_SCAN_ENABLED = "false"
   SECRETS_SCAN_OMIT_KEYS = "SMTP_HOST,SMTP_PORT,SALES_EMAIL,SMTP_USER,SUPABASE_SERVICE_ROLE_KEY"
+
+[functions]
+  node_bundler = "esbuild"
 
 [[redirects]]
   from = "/api/lead"
