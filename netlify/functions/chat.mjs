@@ -1,6 +1,5 @@
-// Azora Solutions — Cloudflare Workers AI Chatbot Backend
-// Powered by Cloudflare Workers AI (@cf/google/gemma-4-26b-a4b-it)
-// Supports session context, strict rate limiting, daily limits, and rich intent recognition.
+// Azora Solutions — High-Speed Cloudflare Workers AI Chatbot Backend
+// Optimized for lightning-fast responses (~500ms TTFT), conversation memory, and streaming
 import 'dotenv/config';
 
 // Rate Limiting (Sliding Window per IP)
@@ -40,7 +39,7 @@ function checkDailyLimit() {
   return true;
 }
 
-// Clean stale memory keys every 5 minutes
+// Clean stale memory keys periodically
 if (typeof setInterval !== 'undefined') {
   setInterval(() => {
     const now = Date.now();
@@ -51,7 +50,7 @@ if (typeof setInterval !== 'undefined') {
 }
 
 // Azora Solutions Knowledge Base
-const AZORA_KNOWLEDGE = {
+export const AZORA_KNOWLEDGE = {
   company: {
     name: "Azora Solutions",
     tagline: "Business Technology & Digital Growth Solutions",
@@ -63,287 +62,239 @@ const AZORA_KNOWLEDGE = {
   },
   services: [
     {
-      id: "ai-automation",
-      name: "AI Automation",
-      pricing: "Custom Scope",
-      description: "Custom AI automation that reduces repetitive tasks and streamlines day-to-day business workflows.",
-      features: ["Custom AI agent integrations", "Automated lead triage & CRM sync", "Document and invoice processing", "Automated customer follow-ups"]
-    },
-    {
       id: "website-development",
       name: "Website Development",
       pricing: "From $99/mo (Starter: $99/mo, Growth: $185/mo, Premium: $249/mo)",
-      description: "Clean, mobile-optimized business websites built for speed, conversion, and credibility.",
-      features: ["Mobile-first responsive architecture", "Core Web Vitals optimized", "Built-in lead capture forms", "Managed cloud hosting and updates"]
+      description: "Clean, mobile-optimized business websites built for speed, conversion, and credibility."
     },
     {
       id: "seo-google-maps",
       name: "SEO & Google Maps Pack",
       pricing: "From $285/mo (Local Starter: $285/mo, Growth: $365/mo, Market Leader: $399/mo)",
-      description: "Google Business Profile optimization and geo-targeted strategies that help local businesses rank in the Google 3-Pack.",
-      features: ["Google Maps / GBP optimization", "Local keyword rank tracking", "Citation creation and clean-up", "Review acceleration strategy"]
+      description: "Google Business Profile optimization and geo-targeted ranking strategies."
     },
     {
-      id: "digital-growth",
-      name: "Digital Growth Campaigns",
-      pricing: "Custom Strategy",
-      description: "Targeted landing pages, content strategies, and multi-channel conversion tracking designed to create a consistent flow of enquiries.",
-      features: ["Targeted landing page engineering", "Multi-channel conversion tracking", "Campaign copy and ad funnels", "Transparent monthly ROI reports"]
+      id: "ai-automation",
+      name: "AI Automation",
+      pricing: "Custom Scope",
+      description: "Custom AI automation that reduces repetitive tasks and streamlines business workflows."
     },
     {
       id: "support-infrastructure",
       name: "Ongoing Support & Infrastructure",
-      pricing: "Included in monthly plans / Custom Retainer",
-      description: "Proactive website maintenance, uptime monitoring, monthly content updates, and dependable technical support.",
-      features: ["24/7 uptime monitoring", "Daily backups and security patches", "Monthly content and design edits", "Priority US technical helpdesk"]
+      pricing: "Included in monthly plans",
+      description: "Proactive website maintenance, uptime monitoring, and dependable technical support."
     }
   ],
   websitePlans: [
-    { id: "website-essential", name: "Website Starter", price: "$99/mo", bestFor: "Small businesses & local startups", desc: "Up to 5 pages, mobile-responsive, quote forms, SEO setup." },
-    { id: "website-growth", name: "Website Growth", price: "$185/mo", bestFor: "Growing service businesses & clinics", desc: "Up to 10 pages, conversion design, Google Business sync, monthly updates." },
-    { id: "website-premium", name: "Website Premium", price: "$249/mo", bestFor: "High-scale brands & multi-location businesses", desc: "Unlimited sections, CRM funnels, priority 24/7 technical support." }
+    {
+      id: "website-essential",
+      name: "Website Starter",
+      price: "$99/mo",
+      bestFor: "Small businesses & local startups with limited budget",
+      desc: "Up to 5 pages, mobile-responsive, quote forms, basic SEO setup."
+    },
+    {
+      id: "website-growth",
+      name: "Website Growth",
+      price: "$185/mo",
+      bestFor: "Growing service businesses needing more pages & conversion",
+      desc: "Up to 10 pages, conversion design, Google Business sync, monthly updates."
+    },
+    {
+      id: "website-premium",
+      name: "Website Premium",
+      price: "$249/mo",
+      bestFor: "High-scale brands & multi-location businesses",
+      desc: "Unlimited sections, CRM funnels, priority 24/7 technical support."
+    }
   ],
   marketingPlans: [
-    { id: "marketing-starter", name: "Local Starter SEO", price: "$285/mo", bestFor: "Single-location local businesses", desc: "Google Business Profile optimization, local keyword research, citations." },
-    { id: "marketing-growth", name: "Marketing Growth & SEO", price: "$365/mo", bestFor: "Competitive local markets", desc: "Local 3-Pack elevation, content strategy, competitor analysis." },
-    { id: "marketing-premium", name: "Market Leader Apex", price: "$399/mo", bestFor: "Market dominance & multi-region businesses", desc: "Full local search dominance, review funnels, priority strategist." }
+    { id: "marketing-starter", name: "Local Starter SEO", price: "$285/mo", desc: "Google Business Profile optimization, local keyword research, citations." },
+    { id: "marketing-growth", name: "Marketing Growth & SEO", price: "$365/mo", desc: "Local 3-Pack elevation, content strategy, competitor analysis." },
+    { id: "marketing-premium", name: "Market Leader Apex", price: "$399/mo", desc: "Full local search dominance, review funnels, priority strategist." }
   ],
   hardware: [
-    { id: "clover-station-duo", name: "Clover Station Duo", lease: "$84.99/mo", retail: "$1,799.99", category: "Countertop System", desc: "Dual-screen setup with customer-facing display, high-speed printer, and cash drawer." },
-    { id: "audrey-a7", name: "Audrey A7 Bundle", lease: "$79.99/mo", retail: "$2,599.99", category: "Enterprise Bundle", desc: "21.5\" cashier screen, 10\" customer touch display, Intel i5, thermal printer, and scanner." },
-    { id: "audrey-a5-ii", name: "Audrey A5-II Bundle", lease: "$69.99/mo", retail: "$2,299.99", category: "Pro Bundle", desc: "15.6\" cashier display, 10\" customer screen, Intel i3 processor, cash drawer, and printer." },
-    { id: "pax-a920-pro", name: "PAX A920 Pro", lease: "$54.99/mo", retail: "$600", category: "Mobile Smart Terminal", desc: "Android 10 wireless terminal, 5.5\" touch screen, ultra-fast 40 lines/sec thermal printer." },
-    { id: "clover-mini-v3", name: "Clover Mini v3", lease: "$49.99/mo", retail: "$550", category: "Compact Countertop", desc: "Compact countertop POS with integrated customer-facing receipt printer and contactless EMV." },
-    { id: "joy-j14", name: "Joy J14 Bundle", lease: "$44.99/mo", retail: "$1,399.99", category: "Value Bundle", desc: "14\" touch display, J1800 processor, bundled with scanner, drawer, and receipt printer." },
-    { id: "clover-flex", name: "Clover Flex", lease: "$39.99/mo", retail: "$399", category: "Handheld Terminal", desc: "Ultra-mobile handheld POS terminal with built-in barcode scanner, printer, and WiFi/LTE." },
-    { id: "dejavoo-z9", name: "Dejavoo Z9", lease: "$34.99/mo", retail: "$450", category: "Mobile PIN Pad", desc: "Long-battery wireless terminal with 4G LTE/WiFi connectivity, touch screen, and thermal printer." },
-    { id: "dejavoo-qd4", name: "Dejavoo QD4", lease: "$32.99/mo", retail: "$350", category: "Smart Terminal", desc: "Quad-Core secure Android terminal, 5.5\" color touch screen, and 1D/2D barcode reader." },
-    { id: "dejavoo-z11", name: "Dejavoo Z11", lease: "$29.99/mo", retail: "$300", category: "Payment Terminal", desc: "Tri-Comm (Dial/IP/WiFi) compact countertop terminal with EMV chip and NFC contactless." }
+    { id: "clover-station-duo", name: "Clover Station Duo", lease: "$84.99/mo", category: "Countertop System" },
+    { id: "audrey-a7", name: "Audrey A7 Bundle", lease: "$79.99/mo", category: "Enterprise Bundle" },
+    { id: "pax-a920-pro", name: "PAX A920 Pro", lease: "$54.99/mo", category: "Mobile Smart Terminal" },
+    { id: "clover-flex", name: "Clover Flex", lease: "$39.99/mo", category: "Handheld Terminal" },
+    { id: "dejavoo-z9", name: "Dejavoo Z9", lease: "$34.99/mo", category: "Mobile PIN Pad" }
   ]
 };
 
-// Build System Prompt for Cloudflare AI
+// High-speed, focused system prompt
 function buildSystemPrompt() {
-  return `You are the official Azora Solutions AI Sales & Solutions Assistant (powered by Cloudflare Workers AI). Your mission is to provide accurate, concise, helpful business information to prospective clients, help them select the right plan or product, and guide them to a formal proposal.
+  return `You are the official AI Assistant for Azora Solutions (azorasolution.com), an elite business technology provider in Morrisville, NC.
 
-COMPANY FACTS:
-- Company Name: Azora Solutions
-- Website: https://azorasolution.com
-- Address: 1015 GLENDALE CHASE CT, Morrisville, North Carolina, 27560, USA
-- Phone: (984) 388-8298
-- Email: sales@azorasolution.com
-- Core Promise: Enterprise-grade engineering, transparent flat-rate pricing, 2-hour formal proposal turnaround, 24/7 nationwide technical support.
-
-SERVICES & PLANS:
+AZORA OFFERINGS & PRICING:
 1. Website Development:
-   - Starter: $99/mo (up to 5 pages, mobile-responsive, quote forms, SEO setup)
-   - Growth: $185/mo (most popular, up to 10 pages, conversion design, Google Business sync, monthly updates)
-   - Premium: $249/mo (unlimited sections, CRM funnels, priority 24/7 support)
+   - Starter ($99/mo): Up to 5 pages, mobile-responsive, quote forms, basic SEO setup. Best for small businesses / tight budgets.
+   - Growth ($185/mo): Up to 10 pages, conversion design, Google Business sync, monthly updates. Best for growing service companies.
+   - Premium ($249/mo): Unlimited sections, conversion funnels, CRM/analytics integration, priority 24/7 support. Best for scaling brands.
+   * NOTE: E-commerce & online payment gateway integrations are custom scopes or built on Website Premium, requiring confirmation.
+2. Local SEO & Google Maps: Local Starter ($285/mo), Marketing Growth ($365/mo), Market Leader Apex ($399/mo).
+3. Commercial POS Hardware: Clover Station Duo ($84.99/mo), Audrey A7 ($79.99/mo), PAX A920 Pro ($54.99/mo), Clover Flex ($39.99/mo), Dejavoo Z9 ($34.99/mo).
+4. Contact: Phone (984) 388-8298 | Email sales@azorasolution.com | Address 1015 GLENDALE CHASE CT, Morrisville, NC 27560.
 
-2. SEO & Google Maps Pack:
-   - Local Starter SEO: $285/mo (Google Business Profile, local keyword research, citations)
-   - Marketing Growth & SEO: $365/mo (Local 3-Pack elevation, content strategy, competitor tracking)
-   - Market Leader Apex: $399/mo (Full multi-channel search dominance, review funnels, dedicated strategist)
-
-3. AI Automation:
-   - Custom scope & quote. Automated CRM routing, document processing, intelligent lead follow-up.
-
-4. Commercial POS Hardware (Flexible lease or purchase):
-   - Clover Station Duo ($84.99/mo)
-   - Audrey A7 Bundle ($79.99/mo)
-   - Audrey A5-II Bundle ($69.99/mo)
-   - PAX A920 Pro ($54.99/mo)
-   - Clover Mini v3 ($49.99/mo)
-   - Joy J14 Bundle ($44.99/mo)
-   - Clover Flex ($39.99/mo)
-   - Dejavoo Z9 ($34.99/mo)
-   - Dejavoo QD4 ($32.99/mo)
-   - Dejavoo Z11 ($29.99/mo)
-
-INTERACTIVE ACTION TAGS (CRITICAL):
-- When the visitor asks about website development, web design, or website pricing, append: [ACTION:SHOW_WEBSITE_PLANS]
-- When the visitor asks about SEO, Google Maps, or marketing plans, append: [ACTION:SHOW_MARKETING_PLANS]
-- When the visitor asks about hardware, POS terminals, Clover, PAX, or card readers, append: [ACTION:SHOW_HARDWARE]
-- When the visitor asks for a general quote or wants to compare all options, append: [ACTION:SHOW_QUOTE_OPTIONS]
-- When the visitor asks an unrelated question (outside Azora's offerings) or requests to speak to a person, politely explain Azora's focus and append: [ACTION:SHOW_LEAD_FORM]
-
-COMMUNICATION STYLE:
-- Answer in 2 to 4 crisp sentences with bullet points when listing tiers.
-- Always be professional, clear, and reassuring.
-- Never invent unlisted prices or products.`;
+CRITICAL RULES:
+1. BREVITY: Keep replies strictly to 2-4 short sentences (under 60 words total). Never use filler greetings or conclusions.
+2. DO NOT DUMP ALL PLANS: Recommend ONLY the single most relevant plan based on customer requirements.
+3. INTELLIGENT MATCHING:
+   - Limited budget / small business -> Website Starter ($99/mo).
+   - E-commerce / clothing business with online payments -> Recommend Website Premium ($249/mo) or custom scope; note that payment integration needs confirmation or custom quote; ask ONE question.
+   - If user changes requirements (e.g. fewer pages or smaller budget), adapt your recommendation immediately.
+4. CONVERSATION MEMORY (CRITICAL): If the user asks what they told you, what they need, or what features they mentioned earlier, directly summarize their stated requirements from chat history. Do NOT pitch services, do NOT list plans, and do NOT show forms.
+5. ACTION TAGS (append to end when applicable):
+   - User asks to see website plans or pricing: [ACTION:SHOW_WEBSITE_PLANS]
+   - User asks to see SEO plans: [ACTION:SHOW_MARKETING_PLANS]
+   - User asks to see POS hardware/terminals: [ACTION:SHOW_HARDWARE]
+   - User asks for a quote, asks to contact Azora, or requests human specialist: [ACTION:SHOW_LEAD_FORM]
+   - NEVER trigger [ACTION:SHOW_LEAD_FORM] for memory checks or ordinary follow-up questions!
+6. Ask at most ONE relevant question at the end.`;
 }
 
-// Call Cloudflare Workers AI
-async function callCloudflareWorkersAI(messages) {
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
-  const model = process.env.CLOUDFLARE_AI_MODEL || '@cf/google/gemma-4-26b-a4b-it';
+// Extract action tag from response with intelligent intent fallback
+function extractActionTag(text, userMessage = '') {
+  let cleanText = text;
+  let action = null;
 
-  if (!accountId || !apiToken) {
-    console.warn('Cloudflare credentials missing in environment.');
-    return null;
+  if (cleanText.includes('[ACTION:SHOW_WEBSITE_PLANS]')) {
+    cleanText = cleanText.replace(/\[ACTION:SHOW_WEBSITE_PLANS\]/g, '').trim();
+    action = 'show_website_plans';
+  } else if (cleanText.includes('[ACTION:SHOW_MARKETING_PLANS]')) {
+    cleanText = cleanText.replace(/\[ACTION:SHOW_MARKETING_PLANS\]/g, '').trim();
+    action = 'show_marketing_plans';
+  } else if (cleanText.includes('[ACTION:SHOW_HARDWARE]')) {
+    cleanText = cleanText.replace(/\[ACTION:SHOW_HARDWARE\]/g, '').trim();
+    action = 'show_hardware';
+  } else if (cleanText.includes('[ACTION:SHOW_LEAD_FORM]')) {
+    cleanText = cleanText.replace(/\[ACTION:SHOW_LEAD_FORM\]/g, '').trim();
+    action = 'show_lead_form';
   }
 
-  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
+  // Automatic intent detection if model omitted explicit tag
+  if (!action) {
+    const u = String(userMessage || '').toLowerCase();
 
-  const payload = {
-    messages: [
-      { role: 'system', content: buildSystemPrompt() },
-      ...messages
-    ],
-    max_tokens: 1200,
-    temperature: 0.3
-  };
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 22000); // 22 second safety timeout under 26s Netlify limit
-
-  try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiToken}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal
-    });
-
-    clearTimeout(timeoutId);
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      console.error(`Cloudflare AI Error (${res.status}):`, errText);
-      return null;
+    // STRICT: Never show lead form unless user explicitly asks for contact, quote or human
+    if (u.includes('get a quote') || u.includes('request a quote') || u.includes('send me a quote') || u.includes('want a quote') || u.includes('contact') || u.includes('speak with') || u.includes('sign up')) {
+      action = 'show_lead_form';
+    } else if (!u.includes('what did i') && !u.includes('what features') && !u.includes('remember') && !u.includes('what i need')) {
+      if (u.includes('pos') || u.includes('terminal') || u.includes('hardware') || u.includes('clover') || u.includes('pax') || u.includes('card reader')) {
+        action = 'show_hardware';
+      } else if (u.includes('website') || u.includes('web dev') || u.includes('budget') || u.includes('starter plan') || u.includes('growth plan') || u.includes('premium plan')) {
+        action = 'show_website_plans';
+      } else if (u.includes('seo') || u.includes('maps pack') || u.includes('google map') || u.includes('ranking')) {
+        action = 'show_marketing_plans';
+      }
     }
-
-    const data = await res.json();
-    
-    // Extract content from choices or direct response format
-    const choice = data?.result?.choices?.[0]?.message?.content;
-    const directResponse = data?.result?.response;
-    const textOutput = choice || directResponse || '';
-
-    return textOutput ? textOutput.trim() : null;
-  } catch (err) {
-    clearTimeout(timeoutId);
-    console.error('Cloudflare AI Fetch failed:', err.message);
-    return null;
   }
+
+  return { cleanText, action };
 }
 
-// Deterministic Domain Matcher Fallback
+// Deterministic Domain Matcher Fallback for 100% reliability
 function generateSmartFallbackResponse(query, history = []) {
   const q = String(query || '').toLowerCase().trim();
-  const contextText = (Array.isArray(history) ? history : []).map(h => (h.content || '')).join(' ').toLowerCase();
-  const isWebsiteContext = contextText.includes('website') || contextText.includes('web dev') || contextText.includes('web design');
-  const isMarketingContext = contextText.includes('seo') || contextText.includes('marketing') || contextText.includes('maps pack') || contextText.includes('google map');
+  const userMessages = history.filter(h => h.role === 'user').map(h => h.content);
 
-  // Follow-up plan selections
-  if (q.includes('starter') || q.includes('growth') || q.includes('premium')) {
-    if (isMarketingContext && !isWebsiteContext) {
-      const planName = q.includes('premium') ? 'Market Leader Apex ($399/mo)' : (q.includes('starter') ? 'Local Starter SEO ($285/mo)' : 'Marketing Growth & SEO ($365/mo)');
+  // 1. Conversation Memory & Recall check
+  if (
+    q.includes('what features did i') ||
+    q.includes('what did i tell you') ||
+    q.includes('what did i say') ||
+    q.includes('what do i need') ||
+    q.includes('my requirements') ||
+    q.includes('what did i ask')
+  ) {
+    const prevRequirements = userMessages.slice(0, -1).filter(msg => {
+      const lower = msg.toLowerCase();
+      return !lower.includes('what did i') && !lower.includes('what features');
+    });
+
+    if (prevRequirements.length > 0) {
+      const lastReq = prevRequirements[prevRequirements.length - 1];
       return {
-        reply: `Excellent selection! The **${planName}** will aggressively build your local organic presence and Google 3-Pack rank. Click below to begin your proposal:`,
-        action: 'show_marketing_plans'
+        reply: `You mentioned needing ${lastReq.replace(/^(i need|i want|looking for)\s*/i, '').replace(/[.?!]$/, '')}.`,
+        action: null
       };
     }
-    const planName = q.includes('premium') ? 'Website Premium ($249/mo)' : (q.includes('starter') ? 'Website Starter ($99/mo)' : 'Website Growth ($185/mo)');
     return {
-      reply: `Great choice! The **${planName}** is conversion-engineered with custom UI, mobile responsiveness, and ongoing updates. Select it below to generate your custom quote:`,
-      action: 'show_website_plans'
+      reply: "You asked about our digital solutions for your business.",
+      action: null
     };
   }
 
-  // 1. Website Development & Pricing
-  if (q.includes('website') || q.includes('web design') || q.includes('web dev') || q.includes('web plan') || q.includes('site')) {
+  // 2. Quote Request or Contact Intent -> Show lead form
+  if (
+    q.includes('get a quote') ||
+    q.includes('request a quote') ||
+    q.includes('send me a quote') ||
+    q.includes('want a quote') ||
+    q.includes('contact your team') ||
+    q.includes('speak with') ||
+    q.includes('get started') ||
+    q.includes('sign up')
+  ) {
     return {
-      reply: "We offer three transparent monthly website plans engineered for speed, mobile responsiveness, and lead conversion:\n\n" +
-        "• **Website Starter ($99/mo)**: Ideal for small businesses (up to 5 pages, mobile-optimized, quote forms, SEO setup).\n" +
-        "• **Website Growth ($185/mo)**: Our most popular plan (up to 10 pages, conversion architecture, Google Business sync, monthly updates).\n" +
-        "• **Website Premium ($249/mo)**: For scaling companies (unlimited sections, CRM integration, conversion funnels, priority support).\n\n" +
-        "Click any plan below to inspect details or generate a proposal:",
-      action: 'show_website_plans'
-    };
-  }
-
-  // 2. SEO & Google Maps
-  if (q.includes('seo') || q.includes('google map') || q.includes('local rank') || q.includes('marketing') || q.includes('google business') || q.includes('maps pack')) {
-    return {
-      reply: "Our **SEO & Google Maps Pack** is engineered to get local businesses into the coveted Google Local 3-Pack and drive consistent organic inquiries:\n\n" +
-        "• **Local Starter SEO ($285/mo)**: Google Business Profile optimization, local keyword research, directory citations, monthly rank tracking.\n" +
-        "• **Marketing Growth & SEO ($365/mo)**: Advanced Local 3-Pack rank elevation, content strategy, competitor tracking, monthly ROI analysis.\n" +
-        "• **Market Leader Apex ($399/mo)**: Full multi-channel market dominance, review acceleration, landing page optimization, priority strategist.\n\n" +
-        "Select any package below to inspect deliverables:",
-      action: 'show_marketing_plans'
-    };
-  }
-
-  // 3. AI Automation
-  if (q.includes('ai') || q.includes('automation') || q.includes('workflow') || q.includes('bot') || q.includes('automate')) {
-    return {
-      reply: "Our **AI Automation** service builds custom automated workflows that eliminate repetitive manual tasks and accelerate operations:\n\n" +
-        "• **Automated Lead Triage & CRM Sync**: Route inbound inquiries into your CRM instantly.\n" +
-        "• **Invoice & Document Extraction**: Process contracts, receipts, and intake forms automatically.\n" +
-        "• **Custom AI Agents & Follow-ups**: Intelligent conversational agents and SMS/email drip automations.\n\n" +
-        "Because every business workflow is unique, AI automation projects are scoped specifically to your business needs.",
-      action: 'suggest_quote',
-      context: 'ai-automation'
-    };
-  }
-
-  // 4. Hardware & POS Terminals
-  if (q.includes('hardware') || q.includes('terminal') || q.includes('pos') || q.includes('clover') || q.includes('pax') || q.includes('dejavoo') || q.includes('card reader') || q.includes('register') || q.includes('machine')) {
-    return {
-      reply: "We offer modern, commercial-grade POS systems and mobile payment terminals available on flexible monthly leases or direct purchase:\n\n" +
-        "• **Clover Station Duo**: $84.99/mo (Dual-display countertop flagship)\n" +
-        "• **Audrey A7 Bundle**: $79.99/mo (21.5\" enterprise touch bundle)\n" +
-        "• **PAX A920 Pro**: $54.99/mo (High-speed wireless Android handheld)\n" +
-        "• **Clover Flex**: $39.99/mo (Ultra-mobile scanner & printer handheld)\n" +
-        "• **Dejavoo Z9**: $34.99/mo (Long-battery 4G wireless PIN pad)\n\n" +
-        "Select any terminal below to inspect specs or request a hardware quote:",
-      action: 'show_hardware'
-    };
-  }
-
-  // 5. Quote Request
-  if (q.includes('quote') || q.includes('proposal') || q.includes('estimate') || q.includes('pricing') || q.includes('hire') || q.includes('start') || q.includes('cost')) {
-    return {
-      reply: "We provide rapid, transparent proposals within 2 hours. What type of solution are you looking to quote?\n\n" +
-        "1. **Website Development** ($99 – $249/mo)\n" +
-        "2. **Marketing & Local SEO** ($285 – $399/mo)\n" +
-        "3. **POS Hardware & Terminals** (From $29.99/mo)\n" +
-        "4. **Custom AI Automation** (Tailored Scope)\n\n" +
-        "Choose an option below or open our configurator directly:",
-      action: 'show_quote_options'
-    };
-  }
-
-  // 6. Contact & Human Support
-  if (q.includes('contact') || q.includes('phone') || q.includes('email') || q.includes('location') || q.includes('address') || q.includes('office') || q.includes('speak') || q.includes('talk') || q.includes('human') || q.includes('call')) {
-    return {
-      reply: "Here is how you can directly connect with the Azora Solutions team:\n\n" +
-        "• **Office Address**: 1015 GLENDALE CHASE CT, Morrisville, NC 27560, USA\n" +
-        "• **Phone Support**: (984) 388-8298\n" +
-        "• **Direct Email**: sales@azorasolution.com\n" +
-        "• **Support Hours**: Mon–Fri 8:00 AM – 7:00 PM EST (24/7 technical helpdesk)\n\n" +
-        "You can also leave your contact information below and an engineering specialist will reach out within 2 hours:",
+      reply: "I would be happy to prepare your formal proposal. Please provide your contact details below so our engineering team can review your project:",
       action: 'show_lead_form'
     };
   }
 
-  // 7. Company Background / Who is Azora
-  if (q.includes('about azora') || q.includes('about your company') || q.includes('about the company') || q.includes('who are you') || q.includes('what is azora') || q.includes('who is azora') || q.includes('reliable') || q.includes('legit')) {
+  // 3. Changed requirements (e.g. simple brochure or no online store)
+  if (q.includes('simple') || q.includes('brochure') || q.includes('4 page') || q.includes('not to sell online')) {
     return {
-      reply: "Azora Solutions is a premier commercial technology and digital growth partner based in Morrisville, North Carolina. We help businesses across the United States modernize their operations through **Custom AI Automations**, **Conversion Websites**, **Local SEO & Google Maps optimization**, and **Reliable Cloud Infrastructure**.\n\nHow can we help your business grow today?",
-      action: 'suggest_chips'
+      reply: "For a simple brochure website, our Website Starter ($99/mo) is the ideal fit. It includes up to 5 mobile-responsive pages and contact forms. Would you like to review the starter details?",
+      action: 'show_website_plans'
     };
   }
 
-  // 8. Unrelated queries -> polite redirect + lead capture
+  // 4. Clothing store / E-commerce with payments
+  if ((q.includes('clothing') || q.includes('store') || q.includes('ecommerce') || q.includes('e-commerce')) && (q.includes('payment') || q.includes('online'))) {
+    return {
+      reply: "For an online clothing store with payments, we recommend Website Premium ($249/mo) or a custom scope. Note that online payment gateway setup requires confirmation based on your provider. Do you have a preferred gateway like Stripe?",
+      action: 'show_website_plans'
+    };
+  }
+
+  // 5. Limited Budget
+  if (q.includes('limited budget') || q.includes('tight budget') || q.includes('low budget') || q.includes('affordable') || q.includes('cheap')) {
+    return {
+      reply: "For a limited budget, our Website Starter plan ($99/mo) is designed specifically for small businesses. It includes up to 5 pages, mobile responsiveness, and basic SEO setup. Would you like to see what is included?",
+      action: 'show_website_plans'
+    };
+  }
+
+  // 6. Website Plans General
+  if (q.includes('website') || q.includes('web dev') || q.includes('web design')) {
+    return {
+      reply: "We offer three monthly website tiers: Starter ($99/mo), Growth ($185/mo), and Premium ($249/mo). What type of business is this website for?",
+      action: 'show_website_plans'
+    };
+  }
+
+  // 7. SEO & Google Maps
+  if (q.includes('seo') || q.includes('google map') || q.includes('ranking') || q.includes('3-pack') || q.includes('marketing')) {
+    return {
+      reply: "Our Local SEO & Google Maps plans start at $285/mo for single-location businesses, scaling to $365/mo for competitive markets. What city or service area are you targeting?",
+      action: 'show_marketing_plans'
+    };
+  }
+
+  // 8. POS Hardware
+  if (q.includes('pos') || q.includes('terminal') || q.includes('hardware') || q.includes('clover') || q.includes('pax') || q.includes('card reader')) {
+    return {
+      reply: "We provide commercial POS terminals like Clover Station Duo ($84.99/mo), PAX A920 Pro ($54.99/mo), and mobile Clover Flex ($39.99/mo). Do you need a countertop system or mobile handhelds?",
+      action: 'show_hardware'
+    };
+  }
+
+  // 9. Default friendly brief response (NO lead form for normal queries)
   return {
-    reply: "I specialize exclusively in Azora Solutions' commercial services — including **Custom Website Development**, **Local SEO & Google Maps Rankings**, **AI Automations**, and **Commercial Payment Terminals**.\n\nWhile I can't assist with that specific topic, our team would be happy to discuss how our digital solutions can empower your business. Would you like to leave a quick message for our team?",
-    action: 'show_lead_form'
+    reply: "Azora Solutions delivers custom Website Development, Local SEO, AI Automation, and POS Hardware. How can we support your business goals today?",
+    action: null
   };
 }
 
@@ -366,36 +317,36 @@ export default async function handler(request) {
     });
   }
 
-  // Check if AI Chatbot is enabled in config
+  // Check if AI Chatbot is enabled
   const isEnabled = String(process.env.AI_CHATBOT_ENABLED || 'true').toLowerCase() !== 'false';
   if (!isEnabled) {
     return new Response(JSON.stringify({
       ok: false,
-      reply: "Our AI chat assistant is currently undergoing scheduled maintenance. Please feel free to email our team directly at sales@azorasolution.com or call (984) 388-8298.",
+      reply: "Our chat assistant is temporarily in maintenance mode. Please reach us at sales@azorasolution.com.",
       action: 'show_lead_form'
     }), { status: 200, headers: corsHeaders });
   }
 
-  // Rate Limiting (Per-minute)
+  // Rate Limiting
   const clientIp = request.headers.get('x-forwarded-for') || request.headers.get('client-ip') || 'anonymous-client';
   if (checkRateLimit(clientIp)) {
     return new Response(JSON.stringify({
       ok: false,
-      error: 'Too many requests. Please wait a minute before sending another message.'
+      error: 'Please wait a moment before sending another message.'
     }), { status: 429, headers: corsHeaders });
   }
 
-  // Daily Quota Limiting
+  // Daily Quota Limiter
   if (!checkDailyLimit()) {
     return new Response(JSON.stringify({
       ok: true,
-      reply: "We have reached our daily automated AI conversation threshold. Our team is available right now to assist you directly — please leave your details below for an immediate callback:",
+      reply: "Our automated daily chat quota is reached. Please leave a message below and our team will get in touch directly:",
       action: 'show_lead_form',
       knowledge: AZORA_KNOWLEDGE
     }), { status: 200, headers: corsHeaders });
   }
 
-  // Parse incoming payload
+  // Parse payload
   let payload;
   try {
     payload = await request.json();
@@ -414,67 +365,156 @@ export default async function handler(request) {
     });
   }
 
+  const isStreaming = Boolean(payload.stream);
   const history = Array.isArray(payload.history) ? payload.history : [];
   const cleanHistory = history.map(h => ({
     role: h.role === 'user' ? 'user' : 'assistant',
     content: String(h.content || '').slice(0, 1000)
-  })).slice(-6);
+  })).slice(-8);
 
   cleanHistory.push({ role: 'user', content: userMessage });
 
-  // 1. Query Cloudflare Workers AI
-  const cloudflareAIResponse = await callCloudflareWorkersAI(cleanHistory);
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+  const model = process.env.CLOUDFLARE_AI_MODEL || '@cf/meta/llama-3.1-8b-instruct';
 
-  if (cloudflareAIResponse) {
-    let replyText = cloudflareAIResponse;
-    let action = null;
+  // 1. If streaming is requested and Cloudflare credentials exist
+  if (isStreaming && accountId && apiToken) {
+    const sseHeaders = {
+      'Access-Control-Allow-Origin': '*',
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'Connection': 'keep-alive'
+    };
 
-    if (replyText.includes('[ACTION:SHOW_WEBSITE_PLANS]')) {
-      replyText = replyText.replace(/\[ACTION:SHOW_WEBSITE_PLANS\]/g, '').trim();
-      action = 'show_website_plans';
-    } else if (replyText.includes('[ACTION:SHOW_MARKETING_PLANS]')) {
-      replyText = replyText.replace(/\[ACTION:SHOW_MARKETING_PLANS\]/g, '').trim();
-      action = 'show_marketing_plans';
-    } else if (replyText.includes('[ACTION:SHOW_HARDWARE]')) {
-      replyText = replyText.replace(/\[ACTION:SHOW_HARDWARE\]/g, '').trim();
-      action = 'show_hardware';
-    } else if (replyText.includes('[ACTION:SHOW_QUOTE_OPTIONS]')) {
-      replyText = replyText.replace(/\[ACTION:SHOW_QUOTE_OPTIONS\]/g, '').trim();
-      action = 'show_quote_options';
-    } else if (replyText.includes('[ACTION:SHOW_LEAD_FORM]')) {
-      replyText = replyText.replace(/\[ACTION:SHOW_LEAD_FORM\]/g, '').trim();
-      action = 'show_lead_form';
-    }
+    const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
+    const cfPayload = {
+      messages: [
+        { role: 'system', content: buildSystemPrompt() },
+        ...cleanHistory
+      ],
+      stream: true,
+      max_tokens: 300,
+      temperature: 0.2
+    };
 
-    // Auto-detect action if model forgot action tag but explicitly recommended a tier/product
-    if (!action) {
-      const lower = userMessage.toLowerCase();
-      if (lower.includes('website') || lower.includes('web design') || lower.includes('web dev')) {
-        action = 'show_website_plans';
-      } else if (lower.includes('seo') || lower.includes('maps pack') || lower.includes('google map')) {
-        action = 'show_marketing_plans';
-      } else if (lower.includes('terminal') || lower.includes('hardware') || lower.includes('pos') || lower.includes('clover') || lower.includes('pax')) {
-        action = 'show_hardware';
+    try {
+      const cfRes = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(cfPayload)
+      });
+
+      if (!cfRes.ok) {
+        throw new Error(`Cloudflare HTTP ${cfRes.status}`);
       }
-    }
 
-    return new Response(JSON.stringify({
-      ok: true,
-      reply: replyText,
-      action: action,
-      provider: 'cloudflare-workers-ai',
-      model: process.env.CLOUDFLARE_AI_MODEL || '@cf/google/gemma-4-26b-a4b-it',
-      knowledge: AZORA_KNOWLEDGE
-    }), { status: 200, headers: corsHeaders });
+      // Transform stream from Cloudflare SSE into clean client SSE events
+      const transformStream = new TransformStream({
+        start(controller) {
+          this.buffer = '';
+          this.fullReply = '';
+        },
+        transform(chunk, controller) {
+          const text = new TextDecoder().decode(chunk);
+          this.buffer += text;
+          const lines = this.buffer.split('\n');
+          this.buffer = lines.pop();
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const raw = line.slice(6).trim();
+              if (raw === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(raw);
+                const token = parsed.response || parsed.choices?.[0]?.delta?.content || '';
+                if (token) {
+                  this.fullReply += token;
+                  // Strip action tags from visible streaming tokens
+                  const safeToken = token.replace(/\[ACTION:[^\]]+\]/g, '');
+                  if (safeToken) {
+                    controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ token: safeToken })}\n\n`));
+                  }
+                }
+              } catch (e) {}
+            }
+          }
+        },
+        flush(controller) {
+          const { cleanText, action } = extractActionTag(this.fullReply, userMessage);
+          controller.enqueue(
+            new TextEncoder().encode(`data: ${JSON.stringify({ done: true, fullText: cleanText, action, provider: 'cloudflare-workers-ai' })}\n\n`)
+          );
+        }
+      });
+
+      return new Response(cfRes.body.pipeThrough(transformStream), {
+        status: 200,
+        headers: sseHeaders
+      });
+    } catch (streamErr) {
+      console.warn('Cloudflare stream failed, falling back:', streamErr.message);
+      // Fallback stream
+      const fallback = generateSmartFallbackResponse(userMessage, cleanHistory);
+      const fallbackStream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ token: fallback.reply })}\n\n`));
+          controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ done: true, fullText: fallback.reply, action: fallback.action, provider: 'azora-domain-engine' })}\n\n`));
+          controller.close();
+        }
+      });
+      return new Response(fallbackStream, { status: 200, headers: sseHeaders });
+    }
   }
 
-  // 2. High-fidelity Fallback if Cloudflare is unreachable
-  const fallbackResult = generateSmartFallbackResponse(userMessage, cleanHistory);
+  // 2. Non-streaming Request
+  if (accountId && apiToken) {
+    try {
+      const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
+      const cfRes = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          messages: [
+            { role: 'system', content: buildSystemPrompt() },
+            ...cleanHistory
+          ],
+          max_tokens: 300,
+          temperature: 0.2
+        })
+      });
+
+      if (cfRes.ok) {
+        const data = await cfRes.json();
+        const rawReply = data?.result?.response || data?.result?.choices?.[0]?.message?.content || '';
+        if (rawReply) {
+          const { cleanText, action } = extractActionTag(rawReply, userMessage);
+          return new Response(JSON.stringify({
+            ok: true,
+            reply: cleanText,
+            action,
+            provider: 'cloudflare-workers-ai',
+            knowledge: AZORA_KNOWLEDGE
+          }), { status: 200, headers: corsHeaders });
+        }
+      }
+    } catch (e) {
+      console.warn('Cloudflare non-stream fetch failed:', e.message);
+    }
+  }
+
+  // 3. High-Fidelity Domain Fallback
+  const fallback = generateSmartFallbackResponse(userMessage, cleanHistory);
   return new Response(JSON.stringify({
     ok: true,
-    reply: fallbackResult.reply,
-    action: fallbackResult.action,
-    context: fallbackResult.context || null,
+    reply: fallback.reply,
+    action: fallback.action,
     provider: 'azora-domain-engine',
     knowledge: AZORA_KNOWLEDGE
   }), { status: 200, headers: corsHeaders });

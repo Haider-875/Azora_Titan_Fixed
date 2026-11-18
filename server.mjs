@@ -48,8 +48,21 @@ const server = http.createServer(async (req, res) => {
       const webRes = await chatHandler(webReq);
       res.statusCode = webRes.status;
       webRes.headers.forEach((val, key) => res.setHeader(key, val));
-      const json = await webRes.json().catch(() => ({}));
-      res.end(JSON.stringify(json));
+
+      const contentType = webRes.headers.get('content-type') || '';
+      if (contentType.includes('text/event-stream') && webRes.body) {
+        const reader = webRes.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          res.write(value);
+        }
+        res.end();
+        return;
+      }
+
+      const text = await webRes.text();
+      res.end(text);
       return;
     } catch (err) {
       console.error('Chat API Error:', err);
