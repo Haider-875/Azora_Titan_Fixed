@@ -579,12 +579,26 @@
     })();
   }
 
-  /* ---------- concierge chat (removed) ---------- */
+  /* ---------- AI Chatbot Concierge ---------- */
   function buildConcierge() {
-    var root = $('#concierge-root');
-    if (root) root.innerHTML = '';
+    if (!document.getElementById('azora-chatbot-script')) {
+      var s = document.createElement('script');
+      s.id = 'azora-chatbot-script';
+      s.src = '/assets/js/chatbot.js';
+      s.defer = true;
+      document.body.appendChild(s);
+    }
   }
-  AZ.cAsk = function () {};
-  AZ.toggleConcierge = function () {};
+  buildConcierge();
+  AZ.cAsk = function (q) {
+    if (window.AZ && typeof window.AZ.openChatbot === 'function') {
+      window.AZ.openChatbot(q);
+    }
+  };
+  AZ.toggleConcierge = function () {
+    if (window.AZ && typeof window.AZ.openChatbot === 'function') {
+      window.AZ.openChatbot();
+    }
+  };
 })();
 

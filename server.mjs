@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import handler from './netlify/functions/send-lead-email.mjs';
+import chatHandler from './netlify/functions/chat.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,6 +32,34 @@ const server = http.createServer(async (req, res) => {
   const pathname = decodeURIComponent(reqUrl.pathname);
 
   // 1. API Endpoints
+  if (pathname === '/api/chat' || pathname === '/.netlify/functions/chat') {
+    try {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const bodyBuffer = Buffer.concat(chunks);
+      const bodyText = bodyBuffer.toString('utf-8');
+
+      const webReq = new Request(`http://${req.headers.host || 'localhost'}${pathname}`, {
+        method: req.method,
+        headers: req.headers,
+        body: req.method !== 'GET' && req.method !== 'HEAD' && bodyText ? bodyText : undefined
+      });
+
+      const webRes = await chatHandler(webReq);
+      res.statusCode = webRes.status;
+      webRes.headers.forEach((val, key) => res.setHeader(key, val));
+      const json = await webRes.json().catch(() => ({}));
+      res.end(JSON.stringify(json));
+      return;
+    } catch (err) {
+      console.error('Chat API Error:', err);
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+      return;
+    }
+  }
+
   if (pathname === '/api/lead' || pathname === '/.netlify/functions/send-lead-email') {
     try {
       const chunks = [];

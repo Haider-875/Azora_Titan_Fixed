@@ -1,5 +1,6 @@
 # API Endpoints
 /api/lead    /.netlify/functions/send-lead-email   200
+/api/chat    /.netlify/functions/chat              200
 /api/*       /.netlify/functions/:splat            200
 
 # Google Search Console Verification
