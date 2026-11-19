@@ -109,12 +109,16 @@
     // Chat Window
     var windowHtml =
       '<div id="azora-chat-window" role="dialog" aria-label="Azora AI Assistant Chat Window">' +
-        // Header (Minimal Icon-Only Branding)
+        // Header (Branded AI Assistant)
         '<div class="chat-header">' +
-          '<div class="chat-header-brand" aria-label="Azora AI Assistant">' +
+          '<div class="chat-header-brand" aria-label="Azora AI">' +
             '<div class="chat-avatar-ai">' +
               ICONS.azoraAi +
               '<span class="chat-live-dot"></span>' +
+            '</div>' +
+            '<div class="chat-brand-meta">' +
+              '<span class="chat-brand-name">Azora AI</span>' +
+              '<span class="chat-brand-status">Online · Instant</span>' +
             '</div>' +
           '</div>' +
           '<div class="chat-header-actions">' +
@@ -164,6 +168,9 @@
     if (chatState.isOpen) {
       win.classList.add('chat-open');
       if (trigger) trigger.style.display = 'none';
+      if (window.innerWidth <= 640) {
+        document.body.classList.add('azora-chat-locked');
+      }
       setTimeout(function () {
         var input = document.getElementById('azora-chat-input');
         if (input) input.focus();
@@ -171,6 +178,7 @@
       }, 80);
     } else {
       win.classList.remove('chat-open');
+      document.body.classList.remove('azora-chat-locked');
       if (trigger) trigger.style.display = 'flex';
     }
   }
@@ -382,11 +390,11 @@
         '<input type="email" class="chat-lead-field" name="email" placeholder="Work Email *" required />' +
         '<input type="tel" class="chat-lead-field" name="phone" placeholder="Phone / WhatsApp Number *" required />' +
         '<div style="margin-top:6px;margin-bottom:3px;font-size:10.5px;font-weight:700;color:#93c5fd;">Preferred Callback Details</div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+        '<div class="chat-lead-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
           '<input type="date" class="chat-lead-field" name="preferred_date" id="chat-pref-date" value="' + tomorrowDate + '" />' +
           '<input type="text" class="chat-lead-field" name="preferred_time" id="chat-pref-time" placeholder="Time (e.g. 3:00 PM)" value="3:00 PM" />' +
         '</div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+        '<div class="chat-lead-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
           '<select class="chat-lead-field" name="preferred_method" style="background:#0e1726;color:#fff;">' +
             '<option value="WhatsApp" selected>Via WhatsApp</option>' +
             '<option value="Phone">Via Phone Call</option>' +
