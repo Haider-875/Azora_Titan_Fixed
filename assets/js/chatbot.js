@@ -52,7 +52,13 @@
     minimize: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
     trash: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
     arrowRight: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
-    check: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+    check: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    azoraAiMini:
+      '<svg class="azora-ai-glyph" viewBox="0 0 48 48" width="15" height="15" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" stroke="#38BDF8" stroke-width="3" stroke-linejoin="round" fill="rgba(11, 19, 32, 0.85)" />' +
+        '<polygon points="24,14 31,24 24,34 17,24" fill="#38BDF8" />' +
+        '<circle cx="24" cy="24" r="3.2" fill="#F59E0B" />' +
+      '</svg>'
   };
 
   function getTimeStr() {
@@ -117,24 +123,37 @@
               '<span class="chat-live-dot"></span>' +
             '</div>' +
             '<div class="chat-brand-meta">' +
-              '<span class="chat-brand-name">Azora AI</span>' +
-              '<span class="chat-brand-status">Online · Instant</span>' +
+              '<div class="chat-brand-title-row">' +
+                '<span class="chat-brand-name">Azora AI</span>' +
+                '<span class="chat-verified-badge" title="Official Azora AI Assistant">' +
+                  '<svg viewBox="0 0 24 24" width="12" height="12" fill="#38BDF8"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>' +
+                '</span>' +
+              '</div>' +
+              '<span class="chat-brand-status"><span class="chat-status-pulse"></span>Online · Replies Instantly</span>' +
             '</div>' +
           '</div>' +
           '<div class="chat-header-actions">' +
-            '<button class="chat-btn-icon" id="azora-chat-clear" title="Clear conversation">' + ICONS.trash + '</button>' +
-            '<button class="chat-btn-icon" id="azora-chat-minimize" title="Minimize chat">' + ICONS.minimize + '</button>' +
-            '<button class="chat-btn-icon" id="azora-chat-close" title="Close chat">' + ICONS.close + '</button>' +
+            '<button class="chat-btn-icon" id="azora-chat-clear" title="Clear conversation" aria-label="Clear chat">' + ICONS.trash + '</button>' +
+            '<button class="chat-btn-icon" id="azora-chat-minimize" title="Minimize chat" aria-label="Minimize chat">' + ICONS.minimize + '</button>' +
+            '<button class="chat-btn-icon chat-btn-close" id="azora-chat-close" title="Close chat" aria-label="Close chat">' + ICONS.close + '</button>' +
           '</div>' +
         '</div>' +
 
-        // Suggestion Chips (Software, Web, SEO, AI, Callback, Proposal)
-        '<div class="chat-suggestions-bar">' +
-          '<button type="button" class="chat-chip" data-query="What website development plans do you offer?">Website Plans</button>' +
-          '<button type="button" class="chat-chip" data-query="How does the Local SEO & Google Maps Pack work?">SEO & Maps</button>' +
-          '<button type="button" class="chat-chip" data-query="What AI Automation solutions do you build?">AI Automation</button>' +
-          '<button type="button" class="chat-chip" data-query="I would like to schedule a callback with your team">Schedule Callback</button>' +
-          '<button type="button" class="chat-chip" data-query="I would like to request an official proposal">Request Proposal</button>' +
+        // Responsive Quick Prompt Chips
+        '<div class="chat-suggestions-bar" id="azora-suggestions-bar">' +
+          '<div class="chat-suggestions-header">' +
+            '<span class="chat-suggestions-title">💡 Quick Prompts</span>' +
+            '<button type="button" class="chat-suggestions-toggle" id="azora-chips-toggle" title="Toggle quick prompts" aria-label="Toggle quick prompts">' +
+              '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="chat-chips-wrap" id="azora-chips-wrap">' +
+            '<button type="button" class="chat-chip" data-query="What website development plans do you offer?"><span class="chat-chip-icon">🌐</span> Website Plans</button>' +
+            '<button type="button" class="chat-chip" data-query="How does the Local SEO & Google Maps Pack work?"><span class="chat-chip-icon">📈</span> SEO &amp; Maps</button>' +
+            '<button type="button" class="chat-chip" data-query="What AI Automation solutions do you build?"><span class="chat-chip-icon">⚡</span> AI Automation</button>' +
+            '<button type="button" class="chat-chip" data-query="I would like to schedule a callback with your team"><span class="chat-chip-icon">📅</span> Schedule Callback</button>' +
+            '<button type="button" class="chat-chip" data-query="I would like to request an official proposal"><span class="chat-chip-icon">📑</span> Request Proposal</button>' +
+          '</div>' +
         '</div>' +
 
         // Messages Box
@@ -142,10 +161,17 @@
 
         // Input Area
         '<form id="azora-chat-form" class="chat-input-area" onsubmit="return false;">' +
-          '<input type="text" id="azora-chat-input" class="chat-input" placeholder="Ask about websites, SEO, AI, or quotes..." autocomplete="off" />' +
-          '<button type="submit" id="azora-chat-send" class="chat-send-btn" aria-label="Send Message">' +
-            ICONS.send +
-          '</button>' +
+          '<div class="chat-input-box">' +
+            '<input type="text" id="azora-chat-input" class="chat-input" placeholder="Ask about websites, SEO, AI, or quotes..." autocomplete="off" />' +
+            '<button type="submit" id="azora-chat-send" class="chat-send-btn" aria-label="Send Message">' +
+              ICONS.send +
+            '</button>' +
+          '</div>' +
+          '<div class="chat-input-footer">' +
+            '<span class="chat-footer-badge">⚡ Instant AI</span>' +
+            '<span class="chat-footer-dot">·</span>' +
+            '<span class="chat-footer-text">Azora Solutions Verified</span>' +
+          '</div>' +
         '</form>' +
       '</div>';
 
@@ -217,14 +243,22 @@
     var row = document.createElement('div');
     row.id = 'azora-typing-indicator';
     row.className = 'chat-row chat-row-ai';
-    row.innerHTML =
-      '<div class="chat-bubble chat-bubble-ai chat-typing-bubble">' +
-        '<div class="chat-typing-dots">' +
-          '<span class="chat-dot"></span>' +
-          '<span class="chat-dot"></span>' +
-          '<span class="chat-dot"></span>' +
-        '</div>' +
+
+    var avatar = document.createElement('div');
+    avatar.className = 'chat-row-avatar';
+    avatar.innerHTML = ICONS.azoraAiMini;
+
+    var bubble = document.createElement('div');
+    bubble.className = 'chat-bubble chat-bubble-ai chat-typing-bubble';
+    bubble.innerHTML =
+      '<div class="chat-typing-dots">' +
+        '<span class="chat-dot"></span>' +
+        '<span class="chat-dot"></span>' +
+        '<span class="chat-dot"></span>' +
       '</div>';
+
+    row.appendChild(avatar);
+    row.appendChild(bubble);
     box.appendChild(row);
     scrollToBottom();
   }
@@ -243,10 +277,15 @@
     var row = document.createElement('div');
     row.className = 'chat-row chat-row-ai';
 
+    var avatar = document.createElement('div');
+    avatar.className = 'chat-row-avatar';
+    avatar.innerHTML = ICONS.azoraAiMini;
+
     var bubble = document.createElement('div');
     bubble.className = 'chat-bubble chat-bubble-ai azora-ai-pulse';
-    bubble.innerHTML = '<span class="chat-stream-text"></span><span class="chat-cursor"></span>';
+    bubble.innerHTML = '<div class="chat-bubble-sender">Azora AI</div><span class="chat-stream-text"></span><span class="chat-cursor"></span>';
 
+    row.appendChild(avatar);
     row.appendChild(bubble);
     box.appendChild(row);
     scrollToBottom();
@@ -298,11 +337,16 @@
     var row = document.createElement('div');
     row.className = 'chat-row chat-row-ai';
 
+    var avatar = document.createElement('div');
+    avatar.className = 'chat-row-avatar';
+    avatar.innerHTML = ICONS.azoraAiMini;
+
     var bubble = document.createElement('div');
     bubble.className = 'chat-bubble chat-bubble-ai';
-    bubble.innerHTML = '<span class="chat-stream-text">' + renderMarkdown(text) + '</span>';
+    bubble.innerHTML = '<div class="chat-bubble-sender">Azora AI</div><span class="chat-stream-text">' + renderMarkdown(text) + '</span>';
 
     finalizeAIMessage(bubble, text, action, context);
+    row.appendChild(avatar);
     row.appendChild(bubble);
     box.appendChild(row);
     scrollToBottom();
@@ -609,8 +653,9 @@
     if (!box || box.children.length > 0) return;
 
     appendAIMessage(
-      "Hello! I am Azora's AI assistant.\n\n" +
-      "How can I help with your website development, Local SEO, AI automation, or custom business solutions today?"
+      "👋 Hello! I am Azora's AI assistant.\n\n" +
+      "I can help you explore **Website Development Plans**, **Local SEO & Google Maps**, **AI Automations**, or request a **Custom Proposal & Callback**.\n\n" +
+      "How can we support your business today?"
     );
   }
 
@@ -620,11 +665,18 @@
     var minBtn = document.getElementById('azora-chat-minimize');
     var clearBtn = document.getElementById('azora-chat-clear');
     var form = document.getElementById('azora-chat-form');
+    var chipsToggle = document.getElementById('azora-chips-toggle');
+    var suggestionsBar = document.getElementById('azora-suggestions-bar');
 
     if (trigger) trigger.addEventListener('click', function () { toggleChat(true); });
     if (closeBtn) closeBtn.addEventListener('click', function () { toggleChat(false); });
     if (minBtn) minBtn.addEventListener('click', function () { toggleChat(false); });
     if (clearBtn) clearBtn.addEventListener('click', clearChat);
+    if (chipsToggle && suggestionsBar) {
+      chipsToggle.addEventListener('click', function () {
+        suggestionsBar.classList.toggle('collapsed');
+      });
+    }
 
     if (form) {
       form.addEventListener('submit', function (e) {
