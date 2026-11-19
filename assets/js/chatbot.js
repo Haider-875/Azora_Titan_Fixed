@@ -142,17 +142,17 @@
         // Responsive Quick Prompt Chips
         '<div class="chat-suggestions-bar" id="azora-suggestions-bar">' +
           '<div class="chat-suggestions-header">' +
-            '<span class="chat-suggestions-title">💡 Quick Prompts</span>' +
+            '<span class="chat-suggestions-title">Quick Prompts</span>' +
             '<button type="button" class="chat-suggestions-toggle" id="azora-chips-toggle" title="Toggle quick prompts" aria-label="Toggle quick prompts">' +
               '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>' +
             '</button>' +
           '</div>' +
           '<div class="chat-chips-wrap" id="azora-chips-wrap">' +
-            '<button type="button" class="chat-chip" data-query="What website development plans do you offer?"><span class="chat-chip-icon">🌐</span> Website Plans</button>' +
-            '<button type="button" class="chat-chip" data-query="How does the Local SEO & Google Maps Pack work?"><span class="chat-chip-icon">📈</span> SEO &amp; Maps</button>' +
-            '<button type="button" class="chat-chip" data-query="What AI Automation solutions do you build?"><span class="chat-chip-icon">⚡</span> AI Automation</button>' +
-            '<button type="button" class="chat-chip" data-query="I would like to schedule a callback with your team"><span class="chat-chip-icon">📅</span> Schedule Callback</button>' +
-            '<button type="button" class="chat-chip" data-query="I would like to request an official proposal"><span class="chat-chip-icon">📑</span> Request Proposal</button>' +
+            '<button type="button" class="chat-chip" data-query="What website development plans do you offer?">Website Plans</button>' +
+            '<button type="button" class="chat-chip" data-query="How does the Local SEO & Google Maps Pack work?">SEO &amp; Maps</button>' +
+            '<button type="button" class="chat-chip" data-query="What AI Automation solutions do you build?">AI Automation</button>' +
+            '<button type="button" class="chat-chip" data-query="I would like to schedule a callback with your team">Schedule Callback</button>' +
+            '<button type="button" class="chat-chip" data-query="I would like to request an official proposal">Request Proposal</button>' +
           '</div>' +
         '</div>' +
 
@@ -168,7 +168,7 @@
             '</button>' +
           '</div>' +
           '<div class="chat-input-footer">' +
-            '<span class="chat-footer-badge">⚡ Instant AI</span>' +
+            '<span class="chat-footer-badge">Instant AI</span>' +
             '<span class="chat-footer-dot">·</span>' +
             '<span class="chat-footer-text">Azora Solutions Verified</span>' +
           '</div>' +
@@ -526,7 +526,7 @@
               '<div><span style="color:rgba(255,255,255,0.5);">Contact Method:</span> <strong>' + esc(preferredMethod) + '</strong></div>' +
             '</div>' +
             '<div style="margin-top:6px;padding:8px 10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.28);border-radius:8px;font-size:10.5px;color:#fde68a;text-align:left;line-height:1.4;">' +
-              '⚠️ <strong>Please note:</strong> Your callback time is a preference and is not yet officially confirmed. Our team will review your request and confirm the follow-up accordingly.' +
+              '<strong>Please note:</strong> Your callback time is a preference and is not yet officially confirmed. Our team will review your request and confirm the follow-up accordingly.' +
             '</div>'
           : '<div class="text-[11px] text-white/80 mt-1">Thank you. An Azora specialist will contact you shortly via <strong>' + esc(preferredMethod) + '</strong>.</div>';
 
@@ -653,7 +653,7 @@
     if (!box || box.children.length > 0) return;
 
     appendAIMessage(
-      "👋 Hello! I am Azora's AI assistant.\n\n" +
+      "Hello! I am Azora's AI assistant.\n\n" +
       "I can help you explore **Website Development Plans**, **Local SEO & Google Maps**, **AI Automations**, or request a **Custom Proposal & Callback**.\n\n" +
       "How can we support your business today?"
     );
