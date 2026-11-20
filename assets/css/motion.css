@@ -120,6 +120,14 @@ html.js .paymate-card {
     border-color 0.45s ease;
 }
 
+html.js .rv.in .card-hover,
+html.js .rv.in .home-card-3d,
+html.js .rv.in .marketing-plan-card,
+html.js .rv.in .paymate-card,
+html.js .az-reveal.is-in .card-hover,
+html.js .az-reveal.is-in .home-card-3d,
+html.js .az-reveal.is-in .marketing-plan-card,
+html.js .az-reveal.is-in .paymate-card,
 html.js .card-hover.is-in,
 html.js .card-hover.in,
 html.js .home-card-3d.is-in,
@@ -336,6 +344,14 @@ button.border-white\/20:hover,
       transform 0.8s var(--pm-e) var(--card-delay, 0s);
   }
 
+  html.js .rv.in .card-hover,
+  html.js .rv.in .home-card-3d,
+  html.js .rv.in .marketing-plan-card,
+  html.js .rv.in .paymate-card,
+  html.js .az-reveal.is-in .card-hover,
+  html.js .az-reveal.is-in .home-card-3d,
+  html.js .az-reveal.is-in .marketing-plan-card,
+  html.js .az-reveal.is-in .paymate-card,
   html.js .card-hover.is-in,
   html.js .card-hover.in,
   html.js .home-card-3d.is-in,

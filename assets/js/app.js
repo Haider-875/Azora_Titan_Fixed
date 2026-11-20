@@ -221,11 +221,12 @@
 
     // 1. Target Card Grids Stagger Setup
     var cardSelectors = [
+      '.card-hover',
+      '.home-card-3d',
+      '.marketing-plan-card',
       '#services .grid > div',
       '.grid.lg\\:grid-cols-5 > div',
-      '#catalog-grid > article',
-      '.marketing-plan-card',
-      'section .grid.md\\:grid-cols-3 > div.card-hover'
+      '#catalog-grid > article'
     ];
 
     var allCards = $$(cardSelectors.join(', '));
@@ -234,10 +235,14 @@
     allCards.forEach(function (card) {
       card.classList.add('paymate-card');
       var parent = card.parentElement;
+      if (!parent) return;
       if (!cardGroups.has(parent)) {
         cardGroups.set(parent, []);
       }
-      cardGroups.get(parent).push(card);
+      var group = cardGroups.get(parent);
+      if (group.indexOf(card) === -1) {
+        group.push(card);
+      }
     });
 
     // Assign staggered delays per group (Paymate-style cascade)
