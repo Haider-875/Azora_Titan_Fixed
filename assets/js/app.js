@@ -200,7 +200,7 @@
     }, { passive: true });
   }
 
-  /* ---------- reveal on scroll + counters ---------- */
+  /* ---------- Paymate-Style Reveal on Scroll, Staggered Cards & Counters ---------- */
   function runCounter(el) {
     if (el.dataset.done) return;
     el.dataset.done = '1';
@@ -214,18 +214,109 @@
       if (p < 1) requestAnimationFrame(tick);
     })(t0);
   }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        en.target.classList.add('in');
-        $$('.counter', en.target).forEach(runCounter);
-        io.unobserve(en.target);
+
+  function initPaymateMotionEngine() {
+    var hasTouchOnly = ('ontouchstart' in window) && !window.matchMedia('(any-pointer:fine)').matches;
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Target Card Grids Stagger Setup
+    var cardSelectors = [
+      '#services .grid > div',
+      '.grid.lg\\:grid-cols-5 > div',
+      '#catalog-grid > article',
+      '.marketing-plan-card',
+      'section .grid.md\\:grid-cols-3 > div.card-hover'
+    ];
+
+    var allCards = $$(cardSelectors.join(', '));
+    var cardGroups = new Map();
+
+    allCards.forEach(function (card) {
+      card.classList.add('paymate-card');
+      var parent = card.parentElement;
+      if (!cardGroups.has(parent)) {
+        cardGroups.set(parent, []);
+      }
+      cardGroups.get(parent).push(card);
+    });
+
+    // Assign staggered delays per group (Paymate-style cascade)
+    cardGroups.forEach(function (cards) {
+      cards.forEach(function (card, idx) {
+        var delay = Math.min(idx * 90, 450);
+        card.style.setProperty('--card-delay', delay + 'ms');
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    $$('.rv').forEach(function (el) { io.observe(el); });
+    });
+
+    // 2. IntersectionObserver for Reveals & Staggered Cards
+    if ('IntersectionObserver' in window && !reducedMotion) {
+      var generalIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('in', 'is-in');
+          $$('.counter', en.target).forEach(runCounter);
+          generalIO.unobserve(en.target);
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+      $$('.rv, .az-reveal').forEach(function (el) { generalIO.observe(el); });
+
+      var cardIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('is-in', 'in');
+          cardIO.unobserve(en.target);
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+      allCards.forEach(function (card) { cardIO.observe(card); });
+    } else {
+      $$('.rv, .az-reveal, .card-hover, .home-card-3d, .marketing-plan-card').forEach(function (el) {
+        el.classList.add('in', 'is-in');
+      });
+      $$('.counter').forEach(runCounter);
+    }
+
+    // 3. Subtle Desktop 3D Tactile Tilt on Cards (GPU Accelerated)
+    if (!hasTouchOnly && !reducedMotion && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      allCards.forEach(function (card) {
+        var rafId = null;
+        var rect = null;
+
+        function updateTilt(e) {
+          if (!rect) rect = card.getBoundingClientRect();
+          var px = (e.clientX - rect.left) / rect.width;
+          var py = (e.clientY - rect.top) / rect.height;
+          var rotX = ((py - 0.5) * -4).toFixed(2);
+          var rotY = ((px - 0.5) * 4).toFixed(2);
+
+          card.style.transform = 'perspective(1200px) translateY(-8px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) scale(1.012)';
+        }
+
+        card.addEventListener('mouseenter', function () {
+          rect = card.getBoundingClientRect();
+        }, { passive: true });
+
+        card.addEventListener('mousemove', function (e) {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(function () {
+            updateTilt(e);
+          });
+        }, { passive: true });
+
+        card.addEventListener('mouseleave', function () {
+          if (rafId) cancelAnimationFrame(rafId);
+          rect = null;
+          card.style.transform = '';
+        }, { passive: true });
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPaymateMotionEngine);
   } else {
-    $$('.rv').forEach(function (el) { el.classList.add('in'); });
+    initPaymateMotionEngine();
   }
 
   /* ---------- FAQ ---------- */

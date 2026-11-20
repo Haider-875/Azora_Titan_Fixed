@@ -1,0 +1,357 @@
+/* ============================================================
+   AZORA SOLUTIONS — PREMIUM MOTION & PAYMATE-STYLE ANIMATION ENGINE
+   Inspired by PaymatePOS ("Why Paymate" Section Choreography)
+   GPU-Accelerated, Eased Physics, Staggered Reveals & Fluid Hover
+   ============================================================ */
+
+:root {
+  /* Paymate's Signature Easing Curves */
+  --pm-e: cubic-bezier(0.2, 0.8, 0.2, 1);         /* Primary Decelerating Fluid Curve */
+  --pm-eio: cubic-bezier(0.76, 0, 0.24, 1);      /* Smooth In-Out S-Curve */
+  --pm-w: cubic-bezier(0.7, 0, 0.2, 1);           /* Weighty Deceleration */
+  --pm-rise: cubic-bezier(0.2, 0.85, 0.15, 1);    /* Upward Glide Curve */
+  --pm-bounce: cubic-bezier(0.34, 1.56, 0.64, 1); /* Tactile Spring */
+}
+
+/* ------------------------------------------------------------
+   1. GLOBAL SMOOTH SCROLLING & AMBIENT SCROLLBAR
+   ------------------------------------------------------------ */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom Scrollbar Polish */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #0B1320;
+}
+::-webkit-scrollbar-thumb {
+  background: #1C273B;
+  border-radius: 9999px;
+  border: 2px solid #0B1320;
+  transition: background 0.3s var(--pm-e);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2469EB;
+}
+
+/* ------------------------------------------------------------
+   2. SECTION & ELEMENT SCROLL REVEALS (.rv & .az-reveal)
+   ------------------------------------------------------------ */
+.rv,
+.az-reveal {
+  opacity: 1;
+}
+
+html.js .rv,
+html.js .az-reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition: 
+    opacity 0.85s ease var(--az-delay, 0s),
+    transform 0.95s var(--pm-e) var(--az-delay, 0s);
+  will-change: transform, opacity;
+}
+
+html.js .rv.in,
+html.js .az-reveal.is-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Stagger Delay Classes */
+.rv-d1, .az-delay-1 { --az-delay: 80ms; }
+.rv-d2, .az-delay-2 { --az-delay: 160ms; }
+.rv-d3, .az-delay-3 { --az-delay: 240ms; }
+.rv-d4, .az-delay-4 { --az-delay: 320ms; }
+.rv-d5, .az-delay-5 { --az-delay: 400ms; }
+.rv-d6, .az-delay-6 { --az-delay: 480ms; }
+
+/* ------------------------------------------------------------
+   3. PAYMATE-STYLE CARD EXPERIENCE (Task 2)
+      Targeting:
+      - Core Services
+      - The Azora Advantage
+      - Website Development Pricing
+      - Digital Marketing & SEO Pricing
+      - Client Success Cards
+   ------------------------------------------------------------ */
+.card-hover,
+.home-card-3d,
+.marketing-plan-card,
+.paymate-card {
+  position: relative;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  transition: 
+    transform 0.65s var(--pm-e),
+    box-shadow 0.65s var(--pm-e),
+    border-color 0.45s ease,
+    background-color 0.45s ease;
+  will-change: transform, box-shadow;
+}
+
+/* Staggered Card Entrance Animation */
+html.js .card-hover,
+html.js .home-card-3d,
+html.js .marketing-plan-card,
+html.js .paymate-card {
+  opacity: 0;
+  transform: translateY(34px) scale(0.97);
+  transition: 
+    opacity 0.85s ease var(--card-delay, 0s),
+    transform 0.95s var(--pm-e) var(--card-delay, 0s),
+    box-shadow 0.65s var(--pm-e),
+    border-color 0.45s ease;
+}
+
+html.js .card-hover.is-in,
+html.js .card-hover.in,
+html.js .home-card-3d.is-in,
+html.js .home-card-3d.in,
+html.js .marketing-plan-card.is-in,
+html.js .marketing-plan-card.in,
+html.js .paymate-card.is-in,
+html.js .paymate-card.in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Paymate Signature Top Accent Light Sweep */
+.card-hover::before,
+.home-card-3d::before,
+.marketing-plan-card::before,
+.paymate-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.85), rgba(36, 105, 235, 0.95), transparent);
+  opacity: 0;
+  transform: scaleX(0.25);
+  transition: opacity 0.5s ease, transform 0.75s var(--pm-e);
+  pointer-events: none;
+  z-index: 10;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.card-hover:hover::before,
+.home-card-3d:hover::before,
+.marketing-plan-card:hover::before,
+.paymate-card:hover::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Sophisticated Multi-Layer Hover Elevation */
+.card-hover:hover,
+.home-card-3d:hover,
+.marketing-plan-card:hover,
+.paymate-card:hover {
+  transform: translateY(-8px) scale(1.012);
+  box-shadow: 
+    0 24px 50px -12px rgba(0, 0, 0, 0.82),
+    0 0 35px -5px rgba(36, 105, 235, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  border-color: rgba(56, 189, 248, 0.45) !important;
+}
+
+/* Card Icon Box Micro-Interaction (Levitation & Rotation) */
+.card-hover span.grid,
+.home-card-3d span.grid,
+.paymate-card span.grid {
+  transition: transform 0.5s var(--pm-e), box-shadow 0.5s ease, background-color 0.4s ease;
+  will-change: transform;
+}
+
+.card-hover:hover span.grid,
+.home-card-3d:hover span.grid,
+.paymate-card:hover span.grid {
+  transform: translateY(-3px) scale(1.08) rotate(-1.5deg);
+  box-shadow: 0 8px 22px -3px rgba(36, 105, 235, 0.45);
+}
+
+/* Card Action Arrow Micro-Glide */
+.card-hover a svg,
+.home-card-3d a svg,
+.paymate-card a svg {
+  transition: transform 0.35s var(--pm-e);
+}
+.card-hover:hover a svg,
+.home-card-3d:hover a svg,
+.paymate-card:hover a svg {
+  transform: translateX(4px);
+}
+
+/* Card Image Movement (Paymate .pm-zoom style) */
+.plan-img,
+.card-img {
+  transition: transform 0.9s var(--pm-e) !important;
+  will-change: transform;
+}
+
+.card-hover:hover .plan-img,
+.card-hover:hover .card-img,
+.marketing-plan-card:hover .plan-img,
+.paymate-card:hover .card-img {
+  transform: scale(1.065) !important;
+}
+
+/* ------------------------------------------------------------
+   4. PAYMATE-STYLE FLOATING BADGES & TAGS
+   ------------------------------------------------------------ */
+@keyframes paymateFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes paymateFloatRev {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* Floating Plan Badges (e.g. Popular, Starter, Website, Marketing) */
+.marketing-plan-card .plan-preview span {
+  animation: paymateFloat 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.marketing-plan-card .plan-preview span:nth-of-type(2) {
+  animation: paymateFloatRev 4.8s ease-in-out infinite;
+}
+
+/* Section Eyebrow Badge Pill Interaction */
+.inline-flex.rounded-full.border-azora-red\/30 {
+  transition: transform 0.4s var(--pm-e), box-shadow 0.4s ease, border-color 0.4s ease;
+}
+.inline-flex.rounded-full.border-azora-red\/30:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 4px 16px rgba(36, 105, 235, 0.35);
+  border-color: rgba(56, 189, 248, 0.6);
+}
+
+/* ------------------------------------------------------------
+   5. BUTTON & LINK MICRO-INTERACTIONS
+   ------------------------------------------------------------ */
+a.bg-azora-red,
+button.bg-azora-red {
+  position: relative;
+  overflow: hidden;
+  transition: 
+    transform 0.35s var(--pm-e),
+    box-shadow 0.35s var(--pm-e),
+    filter 0.3s ease !important;
+  will-change: transform;
+}
+
+a.bg-azora-red:hover,
+button.bg-azora-red:hover {
+  transform: translateY(-2.5px) scale(1.012) !important;
+  box-shadow: 0 14px 32px -6px rgba(36, 105, 235, 0.65), 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+}
+
+a.bg-azora-red:active,
+button.bg-azora-red:active {
+  transform: translateY(0.5px) scale(0.98) !important;
+  box-shadow: 0 6px 18px -4px rgba(36, 105, 235, 0.4) !important;
+}
+
+/* Secondary & Outline Buttons */
+a.border-white\/20,
+button.border-white\/20,
+.plan-body a.border-white\/20 {
+  transition: 
+    transform 0.35s var(--pm-e),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.35s var(--pm-e) !important;
+}
+
+a.border-white\/20:hover,
+button.border-white\/20:hover,
+.plan-body a.border-white\/20:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.5), 0 0 16px rgba(36, 105, 235, 0.2) !important;
+  border-color: rgba(56, 189, 248, 0.5) !important;
+}
+
+/* Underline Navigation Links */
+.link-underline::after {
+  transition: right 0.4s var(--pm-e) !important;
+}
+
+/* ------------------------------------------------------------
+   6. MOBILE & TABLET ADAPTATION
+   ------------------------------------------------------------ */
+@media (max-width: 768px) {
+  html.js .rv,
+  html.js .az-reveal {
+    opacity: 0;
+    transform: translateY(18px) scale(0.99);
+    transition: 
+      opacity 0.75s ease var(--az-delay, 0s),
+      transform 0.8s var(--pm-e) var(--az-delay, 0s);
+  }
+
+  html.js .rv.in,
+  html.js .az-reveal.is-in {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  
+  html.js .card-hover,
+  html.js .home-card-3d,
+  html.js .marketing-plan-card,
+  html.js .paymate-card {
+    opacity: 0;
+    transform: translateY(22px) scale(0.98);
+    transition: 
+      opacity 0.75s ease var(--card-delay, 0s),
+      transform 0.8s var(--pm-e) var(--card-delay, 0s);
+  }
+
+  html.js .card-hover.is-in,
+  html.js .card-hover.in,
+  html.js .home-card-3d.is-in,
+  html.js .home-card-3d.in,
+  html.js .marketing-plan-card.is-in,
+  html.js .marketing-plan-card.in,
+  html.js .paymate-card.is-in,
+  html.js .paymate-card.in {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .card-hover:hover,
+  .home-card-3d:hover,
+  .marketing-plan-card:hover,
+  .paymate-card:hover {
+    transform: translateY(-4px) scale(1.006);
+  }
+}
