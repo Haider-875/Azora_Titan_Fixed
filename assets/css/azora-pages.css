@@ -1,4 +1,22 @@
 /* Azora Solutions - Scoped Stylesheet for Bootstrap 5.3 Service, Local & Resource Pages */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Roboto'), local('Segoe UI'), local('Arial');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  src: local('Roboto'), local('Segoe UI'), local('Arial');
+  size-adjust: 101%;
+  ascent-override: 94%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
 :root {
   --az-dark: #0B1320;
   --az-ink: #121B2C;
@@ -18,14 +36,14 @@ html {
 body.az-page {
   background-color: var(--az-dark);
   color: #ffffff;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
 .az-heading,
 h1, h2, h3, h4 {
-  font-family: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter Tight', 'Inter Tight Fallback', system-ui, -apple-system, sans-serif;
   letter-spacing: -0.02em;
 }
 

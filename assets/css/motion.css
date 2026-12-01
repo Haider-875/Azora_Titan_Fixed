@@ -65,7 +65,6 @@ html.js .az-reveal {
   transition: 
     opacity 0.85s ease var(--az-delay, 0s),
     transform 0.95s var(--pm-e) var(--az-delay, 0s);
-  will-change: transform, opacity;
 }
 
 html.js .rv.in,
@@ -103,7 +102,6 @@ html.js .az-reveal.is-in {
     box-shadow 0.65s var(--pm-e),
     border-color 0.45s ease,
     background-color 0.45s ease;
-  will-change: transform, box-shadow;
 }
 
 /* Staggered Card Entrance Animation */
@@ -187,7 +185,6 @@ html.js .paymate-card.in {
 .home-card-3d span.grid,
 .paymate-card span.grid {
   transition: transform 0.5s var(--pm-e), box-shadow 0.5s ease, background-color 0.4s ease;
-  will-change: transform;
 }
 
 .card-hover:hover span.grid,
@@ -213,7 +210,6 @@ html.js .paymate-card.in {
 .plan-img,
 .card-img {
   transition: transform 0.9s var(--pm-e) !important;
-  will-change: transform;
 }
 
 .card-hover:hover .plan-img,
@@ -247,7 +243,6 @@ html.js .paymate-card.in {
 /* Floating Plan Badges (e.g. Popular, Starter, Website, Marketing) */
 .marketing-plan-card .plan-preview span {
   animation: paymateFloat 4.2s ease-in-out infinite;
-  will-change: transform;
 }
 
 .marketing-plan-card .plan-preview span:nth-of-type(2) {

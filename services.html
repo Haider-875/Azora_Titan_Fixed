@@ -125,45 +125,14 @@
   }
   </script>
 
-  <!-- Fonts -->
+  <!-- Fonts (non-blocking) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/motion.css" />
-
-  <!-- Tailwind CSS (Play CDN) -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            azora: {
-              blue: '#1C273B',
-              ink:  '#121B2C',
-              dark: '#0B1320',
-              card: '#162238',
-              red:  '#2469EB',
-              mist: '#F4F7FC',
-              line: 'rgba(255,255,255,0.08)'
-            }
-          },
-          fontFamily: {
-            heading: ['"Inter Tight"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
-          },
-          boxShadow: {
-            card: '0 4px 20px -2px rgba(0,0,0,0.5)',
-            lift: '0 25px 50px -12px rgba(0,0,0,0.7)',
-            chip: '0 10px 30px -10px rgba(36,105,235,.5)',
-            glow: '0 0 35px -5px rgba(36,105,235,0.3)'
-          },
-          borderRadius: { xl2: '1.25rem' }
-        }
-      }
-    }
-  </script>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" /></noscript>
+  <link rel="stylesheet" href="/assets/css/tailwind-site.css" />
+  <link rel="preload" as="style" href="/assets/css/motion.css" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="/assets/css/motion.css" /></noscript>
 
   <style>
     :root { --azora-blue:#1C273B; --azora-red:#2469EB; }

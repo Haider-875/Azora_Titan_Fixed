@@ -15,11 +15,26 @@
     return 'general_quote';
   }
 
+  function loadSupabaseSdk() {
+    if (window.supabase) return Promise.resolve(window.supabase);
+    if (window._azSbLoadPromise) return window._azSbLoadPromise;
+    window._azSbLoadPromise = new Promise(function (resolve) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.async = true;
+      s.onload = function () { resolve(window.supabase || null); };
+      s.onerror = function () { resolve(null); };
+      document.head.appendChild(s);
+    });
+    return window._azSbLoadPromise;
+  }
+
   // Fallback direct insert into Supabase using client anon key if API is unavailable
   async function saveDirectToSupabase(leadData) {
     try {
-      if (window.supabase && window.AZ_SUPABASE_CONFIG && window.AZ_SUPABASE_CONFIG.url && window.AZ_SUPABASE_CONFIG.key) {
-        var sb = window._azSbClient || (window._azSbClient = window.supabase.createClient(window.AZ_SUPABASE_CONFIG.url, window.AZ_SUPABASE_CONFIG.key));
+      var supa = window.supabase || await loadSupabaseSdk();
+      if (supa && window.AZ_SUPABASE_CONFIG && window.AZ_SUPABASE_CONFIG.url && window.AZ_SUPABASE_CONFIG.key) {
+        var sb = window._azSbClient || (window._azSbClient = supa.createClient(window.AZ_SUPABASE_CONFIG.url, window.AZ_SUPABASE_CONFIG.key));
         var itemsWithMeta = Array.isArray(leadData.items) ? leadData.items.slice() : [];
         if (leadData.preferred_date) {
           itemsWithMeta.push({

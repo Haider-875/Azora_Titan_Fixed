@@ -88,19 +88,48 @@
 
   // Build the complete chatbot DOM structure
   function initChatbotDOM() {
-    if (!document.getElementById('azora-chatbot-css')) {
+    var existingCss = document.getElementById('azora-chatbot-css');
+    var cssReady = false;
+    var revealed = false;
+
+    function revealTrigger() {
+      if (revealed) return;
+      revealed = true;
+      var trigger = document.getElementById('azora-chat-trigger');
+      if (trigger) {
+        trigger.style.visibility = '';
+        trigger.style.position = '';
+        trigger.style.bottom = '';
+        trigger.style.right = '';
+        trigger.style.pointerEvents = '';
+      }
+    }
+
+    if (!existingCss) {
       var link = document.createElement('link');
       link.id = 'azora-chatbot-css';
       link.rel = 'stylesheet';
       link.href = '/assets/css/chatbot.css';
+      link.onload = function () { cssReady = true; revealTrigger(); };
       document.head.appendChild(link);
+    } else {
+      cssReady = !!(existingCss.sheet && existingCss.rel === 'stylesheet');
+      if (!cssReady) {
+        existingCss.addEventListener('load', function () {
+          if (existingCss.rel === 'stylesheet') {
+            cssReady = true;
+            revealTrigger();
+          }
+        });
+      }
     }
 
     var mount = document.getElementById('concierge-root') || document.body;
 
-    // Premium Floating Trigger Button
+    // Premium Floating Trigger Button (hidden until stylesheet loads to prevent CLS)
+    var triggerStyle = cssReady ? '' : ' style="visibility:hidden;position:fixed;bottom:16px;right:16px;pointer-events:none"';
     var triggerHtml =
-      '<button id="azora-chat-trigger" aria-label="Open Azora AI Assistant">' +
+      '<button id="azora-chat-trigger"' + triggerStyle + ' aria-label="Open Azora AI Assistant">' +
         '<div class="chat-trigger-icon-wrap">' +
           ICONS.azoraAi +
           '<span class="chat-trigger-pulse"></span>' +
@@ -112,9 +141,9 @@
         '</div>' +
       '</button>';
 
-    // Chat Window
+    // Chat Window (kept display:none until opened to avoid layout shifts and offscreen LCP candidates)
     var windowHtml =
-      '<div id="azora-chat-window" role="dialog" aria-label="Azora AI Assistant Chat Window">' +
+      '<div id="azora-chat-window" style="display:none" role="dialog" aria-label="Azora AI Assistant Chat Window">' +
         // Header (Branded AI Assistant)
         '<div class="chat-header">' +
           '<div class="chat-header-brand" aria-label="Azora AI">' +
@@ -177,11 +206,14 @@
 
     var container = document.createElement('div');
     container.id = 'azora-chatbot-wrapper';
+    container.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;overflow:visible;z-index:55;';
     container.innerHTML = triggerHtml + windowHtml;
     mount.appendChild(container);
 
+    if (!cssReady) {
+      setTimeout(revealTrigger, 1800);
+    }
     bindChatEvents();
-    loadOrInitMessages();
   }
 
   // Toggle open/close
@@ -192,6 +224,9 @@
 
     chatState.isOpen = typeof forceState === 'boolean' ? forceState : !chatState.isOpen;
     if (chatState.isOpen) {
+      loadOrInitMessages();
+      win.style.display = 'flex';
+      void win.offsetWidth;
       win.classList.add('chat-open');
       if (trigger) trigger.style.display = 'none';
       if (window.innerWidth <= 640) {
@@ -205,6 +240,11 @@
     } else {
       win.classList.remove('chat-open');
       document.body.classList.remove('azora-chat-locked');
+      setTimeout(function () {
+        if (!chatState.isOpen && win) {
+          win.style.display = 'none';
+        }
+      }, 280);
       if (trigger) trigger.style.display = 'flex';
     }
   }

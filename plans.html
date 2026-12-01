@@ -75,44 +75,14 @@
   ]
 }
 </script>
-<!-- Fonts -->
+<!-- Fonts (non-blocking) -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/css/motion.css" />
-<!-- Tailwind CSS (Play CDN) -->
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          azora: {
-            blue: '#1C273B',
-            ink:  '#121B2C',
-            dark: '#0B1320',
-            card: '#162238',
-            red:  '#2469EB',
-            mist: '#F4F7FC',
-            line: 'rgba(255,255,255,0.08)'
-          }
-        },
-        fontFamily: {
-          heading: ['"Inter Tight"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-          mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
-        },
-        boxShadow: {
-          card: '0 4px 20px -2px rgba(0,0,0,0.5)',
-          lift: '0 25px 50px -12px rgba(0,0,0,0.7)',
-          chip: '0 10px 30px -10px rgba(36,105,235,.5)',
-          glow: '0 0 35px -5px rgba(36,105,235,0.3)'
-        },
-        borderRadius: { xl2: '1.25rem' }
-      }
-    }
-  }
-</script>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"/>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap"/></noscript>
+<link rel="stylesheet" href="/assets/css/tailwind-site.css" />
+<link rel="preload" as="style" href="/assets/css/motion.css" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="/assets/css/motion.css" /></noscript>
 <style>
   :root { --azora-blue:#1C273B; --azora-red:#2469EB; }
   *, ::before, ::after { box-sizing: border-box; }
@@ -196,6 +166,11 @@
     overflow:hidden;
     border-bottom:1px solid rgba(255,255,255,0.08);
     background:#0B1320;
+  }
+  .plan-preview picture {
+    display:block;
+    width:100%;
+    height:100%;
   }
   .plan-preview img.plan-img {
     width:100%;
@@ -305,7 +280,10 @@
 <!-- $375 WEBSITE STARTER -->
 <div class="dark-pricing-card">
   <div class="plan-preview">
-    <img src="/assets/img/plans/azora-starter-business-website-design.jpg" alt="Website Starter business website design package by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" />
+    <picture>
+      <source type="image/webp" srcset="/assets/img/plans/azora-starter-business-website-design-480w.webp 480w, /assets/img/plans/azora-starter-business-website-design.webp 800w" sizes="(max-width: 767px) 92vw, 390px" />
+      <img src="/assets/img/plans/azora-starter-business-website-design.jpg" alt="Website Starter business website design package by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" decoding="async" />
+    </picture>
     <span class="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-emerald-300 backdrop-blur"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Website</span>
     <span class="absolute right-4 top-4 z-10 rounded-full bg-white/10 border border-white/10 px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-white/70 backdrop-blur">Starter</span>
   </div>
@@ -336,7 +314,10 @@
 <!-- $475 WEBSITE GROWTH (FEATURED) -->
 <div class="dark-pricing-card featured">
   <div class="plan-preview featured">
-    <img src="/assets/img/plans/azora-growth-conversion-website-platform.jpg" alt="Website Growth conversion-focused web development package by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" />
+    <picture>
+      <source type="image/webp" srcset="/assets/img/plans/azora-growth-conversion-website-platform-480w.webp 480w, /assets/img/plans/azora-growth-conversion-website-platform.webp 800w" sizes="(max-width: 767px) 92vw, 390px" />
+      <img src="/assets/img/plans/azora-growth-conversion-website-platform.jpg" alt="Website Growth conversion-focused web development package by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" decoding="async" />
+    </picture>
     <span class="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-azora-red/30 border border-azora-red/50 px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-blue-200 backdrop-blur"><span class="h-1.5 w-1.5 rounded-full bg-azora-red animate-pulse"></span>Website</span>
     <span class="absolute right-4 top-4 z-10 rounded-full bg-azora-red px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-white shadow-chip">Most Popular</span>
   </div>
@@ -367,7 +348,10 @@
 <!-- $599 WEBSITE PREMIUM -->
 <div class="dark-pricing-card">
   <div class="plan-preview">
-    <img src="/assets/img/plans/azora-enterprise-custom-web-architecture.jpg" alt="Website Premium scalable architecture package by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" />
+    <picture>
+      <source type="image/webp" srcset="/assets/img/plans/azora-enterprise-custom-web-architecture-480w.webp 480w, /assets/img/plans/azora-enterprise-custom-web-architecture.webp 800w" sizes="(max-width: 767px) 92vw, 390px" />
+      <img src="/assets/img/plans/azora-enterprise-custom-web-architecture.jpg" alt="Website Premium scalable architecture package by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" decoding="async" />
+    </picture>
     <span class="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-purple-500/15 border border-purple-500/30 px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-purple-300 backdrop-blur"><span class="h-1.5 w-1.5 rounded-full bg-purple-400"></span>Website</span>
     <span class="absolute right-4 top-4 z-10 rounded-full bg-white/10 border border-white/10 px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-white/70 backdrop-blur">Premium</span>
   </div>
@@ -416,7 +400,10 @@
 <!-- $285 MARKETING STARTER -->
 <div class="dark-pricing-card">
   <div class="plan-preview">
-    <img src="/assets/img/plans/azora-local-seo-google-maps-strategy.jpg" alt="Local SEO Starter Google Business Profile optimization plan by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" />
+    <picture>
+      <source type="image/webp" srcset="/assets/img/plans/azora-local-seo-google-maps-strategy-480w.webp 480w, /assets/img/plans/azora-local-seo-google-maps-strategy.webp 800w" sizes="(max-width: 767px) 92vw, 390px" />
+      <img src="/assets/img/plans/azora-local-seo-google-maps-strategy.jpg" alt="Local SEO Starter Google Business Profile optimization plan by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" decoding="async" />
+    </picture>
     <span class="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-blue-500/15 border border-blue-500/30 px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-blue-300 backdrop-blur">Marketing</span>
     <span class="absolute right-4 top-4 z-10 rounded-full bg-white/10 border border-white/10 px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-white/70 backdrop-blur">Local Starter</span>
   </div>
@@ -447,7 +434,10 @@
 <!-- $365 MARKETING GROWTH (FEATURED) -->
 <div class="dark-pricing-card featured">
   <div class="plan-preview featured">
-    <img src="/assets/img/plans/azora-digital-growth-seo-campaign.jpg" alt="Local SEO Growth multi-channel campaign package by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" />
+    <picture>
+      <source type="image/webp" srcset="/assets/img/plans/azora-digital-growth-seo-campaign-480w.webp 480w, /assets/img/plans/azora-digital-growth-seo-campaign.webp 800w" sizes="(max-width: 767px) 92vw, 390px" />
+      <img src="/assets/img/plans/azora-digital-growth-seo-campaign.jpg" alt="Local SEO Growth multi-channel campaign package by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" decoding="async" />
+    </picture>
     <span class="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-azora-red/30 border border-azora-red/50 px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-blue-200 backdrop-blur"><span class="h-1.5 w-1.5 rounded-full bg-azora-red animate-pulse"></span>Marketing</span>
     <span class="absolute right-4 top-4 z-10 rounded-full bg-azora-red px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-white shadow-chip">Most Popular</span>
   </div>
@@ -478,7 +468,10 @@
 <!-- $399 MARKETING MARKET LEADER -->
 <div class="dark-pricing-card">
   <div class="plan-preview">
-    <img src="/assets/img/plans/azora-market-leader-organic-authority.jpg" alt="Market Leader organic authority and local search package by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" />
+    <picture>
+      <source type="image/webp" srcset="/assets/img/plans/azora-market-leader-organic-authority-480w.webp 480w, /assets/img/plans/azora-market-leader-organic-authority.webp 800w" sizes="(max-width: 767px) 92vw, 390px" />
+      <img src="/assets/img/plans/azora-market-leader-organic-authority.jpg" alt="Market Leader organic authority and local search package by Azora Solutions" width="800" height="500" class="plan-img" loading="lazy" decoding="async" />
+    </picture>
     <span class="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-amber-300 backdrop-blur">Marketing</span>
     <span class="absolute right-4 top-4 z-10 rounded-full bg-white/10 border border-white/10 px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-white/70 backdrop-blur">Market Leader</span>
   </div>
