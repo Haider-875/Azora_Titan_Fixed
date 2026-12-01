@@ -1,0 +1,32 @@
+{
+  "name": "Azora Solutions",
+  "short_name": "Azora",
+  "description": "AI Front Office automation, custom enterprise software, conversion website development, and local SEO for US businesses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1320",
+  "theme_color": "#2469EB",
+  "icons": [
+    {
+      "src": "/assets/img/brand/favicon-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/brand/favicon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/brand/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/brand/azora-logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
