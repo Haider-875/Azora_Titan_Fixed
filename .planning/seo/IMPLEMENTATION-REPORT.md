@@ -2,66 +2,52 @@
 
 **Updated:** 2026-12-01  
 **Workspace:** `e:\Azora_Titan_Fixed`  
-**Status:** Phases 0–16 Codebase Execution & Local Verification Complete
+**Status:** Complete SEO, AEO, GEO & Pricing Alignment Verified Locally (Ready for Owner Review & Production Deployment)
 
 ---
 
-## 1. Completed & Verified in This Session
+## 1. Official Pricing Single Source of Truth (Enforced Everywhere)
 
-### Safety Baseline & Architecture Preserved
-- Preserved clean Git baseline (`backup/seo-baseline-2026-12-01` branch and `seo-baseline-2026-12-01` tag).
-- Preserved existing static HTML, Vanilla JS, Netlify Functions, and Supabase stack on existing pages without migrating to Laravel or breaking quote/chatbot workflows.
-- Built all newly created service, local, and resource pages using **Bootstrap 5.3** + scoped custom CSS (`/assets/css/azora-pages.css`) with zero Tailwind CSS.
-- **Strictly preserved all client pricing:**
-  - `index.html`: Website Starter `$375/mo`, Growth `$475/mo`, Premium `$599/mo`; Marketing Local Starter `$285/mo`, Growth `$365/mo`, Market Leader `$399/mo`.
-  - `plans.html`, `get-a-quote.html`, `assets/js/data.js`: Website Starter `$99/mo`, Growth `$185/mo`, Premium `$249/mo`; Marketing Local Starter `$285/mo`, Growth `$365/mo`, Market Leader `$399/mo`.
+Homepage pricing is enforced identically across every page, script, chatbot fallback, AI prompt, and schema entry:
+- **Website Packages:** Starter **$375/month**, Growth **$475/month**, Premium **$599/month**
+- **Marketing / Local SEO Packages:** Local Starter **$285/month**, Marketing Growth **$365/month**, Market Leader **$399/month**
 
-### Business Repositioning & Content Integrity
-- Removed all obsolete POS hardware marketing, Clover/PAX/Dejavoo/Audrey/Joy references, `"Pakistan"` targeting, and POS case studies across HTML, JS, and metadata.
-- Replaced unverified statistics (`500+`, `99.9%`, `Top 3`, `+148%`, `3.4x`, `1,200+`, `340+`) with accurate capability copy focused on Azora Solutions' six core services:
-  1. AI Front Office & AI Automation (`/services/ai-front-office`)
-  2. Custom Enterprise Software & Cloud Workflows (`/services/custom-software`)
-  3. Website Design & Development (`/services/website-development`)
-  4. Local SEO & Organic Growth (`/services/local-seo`)
-  5. Digital Growth & Lead Generation (`/services/digital-growth`)
-  6. Website Maintenance & Technical Support (`/services/technical-support`)
-- Relabeled examples cleanly as **Illustrative Solution Blueprints** on `services.html` and `client-success.html`.
-
-### Technical SEO, Brand Visuals, Schema & Navigation
-- Generated crawlable favicon & social brand assets: `/favicon.ico`, `assets/img/brand/favicon-{32x32,48x48,96x96}.png`, `apple-touch-icon.png`, `azora-logo-512.png`, and `azora-og-1200x630.png`.
-- Cropped & optimized all 6 plan images into `800x500` descriptive SEO JPGs (`assets/img/plans/azora-*.jpg`), added explicit `width`/`height` attributes, and cleared the 641 KB POS payload in `assets/js/imgdata.js`.
-- Removed obsolete `hardware.html`, `plans-services.html`, `quote.html`, `assets/js/catalog-sync.js`, legacy `assets/img/products/` & SVG plan files, and stale `*/index.html` subdirectory clones.
-- Added `301` consolidations (`/hardware*` -> `/services`, `/plans-services*` -> `/plans`, `/quote*` -> `/get-a-quote`, trailing-slash normalization) across `_redirects`, `.htaccess`, `vercel.json`, `netlify.toml`, and `server.mjs`.
-- Rebuilt `sitemap.xml` (18 indexable URLs + 8 `<image:image>` tags), updated `robots.txt`, and created `llms.txt` for GEO entity discovery.
-- Built `/morrisville-nc`, `/resources`, and 4 evergreen Cluster A–D guides (`/resources/*.html`) with complete JSON-LD, Breadcrumbs, OpenGraph, Twitter Cards, and AEO Q&As.
+Updated across: `index.html`, `plans.html` (cards, metadata, and `OfferCatalog` JSON-LD), `services.html`, `about.html`, `get-a-quote.html`, `services/website-development.html`, `resources/website-speed-and-conversion-rates.html`, `assets/js/data.js`, `assets/js/chatbot.js`, and `netlify/functions/chat.mjs`. Zero `$99`, `$185`, or `$249` prices remain in public HTML, JS, or serverless functions.
 
 ---
 
-## 2. Local Automated Test Results
+## 2. Business Repositioning & Content Integrity
 
-- **`node -c` syntax validation:** Exited `0` (`ALL_JS_SYNTAX_OK`) across `assets/js/app.js`, `data.js`, `lead-store.js`, `imgdata.js`, `chatbot.js`, `dashboard.js`, `server.mjs`, `netlify/functions/chat.mjs`, `netlify/functions/send-lead-email.mjs`.
-- **`qa-audit.mjs` automated verification:** Scanned 22 site HTML files (excluding Google verification file `google6438d683f2511e6a.html`), 18 sitemap URLs, and 8 sitemap images — **0 failures** for POS/hardware/unverified metric leaks, unique titles/descriptions, H1 counts, JSON-LD parsing, Bootstrap 5.3 compliance on new pages, internal link targets, pricing preservation, and `sitemap.xml` accuracy.
-- **Local HTTP routing (`node server.mjs` + `curl.exe`):** Verified `200 OK` on all 18 canonical routes, `/favicon.ico`, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, CSS/brand/plan assets; verified `301` redirects on `/hardware`, `/plans-services`, `/quote`, `/services/`; verified `404` on nonexistent paths.
+- Removed POS hardware marketing, terminal product listings, `"Pakistan"` geo-targeting, `PKT` timezone defaults (updated to `EST`), and obsolete pages (`hardware.html`, `plans-services.html`, `quote.html`, `assets/js/catalog-sync.js`, legacy `assets/img/products/` & SVG plan files, and stale `*/index.html` directory clones).
+- Removed unsupported statistics (`500+`, `99.9%`, `+148%`, `3.4x`, `1,200+`, `340+`, `Top 3`).
+- Focused all public copy around Azora Solutions' six official services (`AI Front Office`, `Custom Enterprise Software & Cloud Workflows`, `Website Development`, `Local SEO`, `Digital Growth`, `Technical Support`) and clearly labeled scenarios as **Illustrative Solution Blueprints** on `services.html` and `client-success.html`.
 
 ---
 
-## 3. Requires External Owner Action & Post-Deploy Checklist
+## 3. Technical SEO, Schema, Service Pages, Local NC & Resource Hub
 
-The following items require external owner credentials or live deployment and could not be executed from the local workspace:
-1. **Deploy Updated Site to Production (Netlify / Hosting):** Push or deploy when ready, then verify live HTTPS responses and `301` redirects on `https://azorasolution.com/`.
-2. **Google Search Console (`https://search.google.com/search-console`):**
-   - Submit updated `https://azorasolution.com/sitemap.xml`.
-   - Use URL Inspection to request indexing for `/`, `/services/*`, `/morrisville-nc`, `/resources`, and `/resources/*` (and refresh Google's favicon/brand cache).
-   - Monitor the Page Indexing report to confirm `/hardware`, `/plans-services`, and `/quote` resolve via `301` without soft 404s.
-3. **Google Business Profile (Morrisville, NC):**
-   - Set primary category (e.g., *Software Company* or *Internet Marketing Service*) and secondary categories matching AI automation, web design, and SEO.
-   - Verify exact NAP alignment: `Azora Solutions`, `1015 Glendale Chase Ct, Morrisville, NC 27560`, `(984) 388-8298`, `https://azorasolution.com/`.
-   - Upload clean square logo (`azora-logo-512.png`) and cover visual (`azora-og-1200x630.png`), add all 6 core services, and request authentic client reviews over time.
-4. **30 / 60 / 90-Day Off-Page & Authority Roadmap:**
-   - **Days 1–30:** Align NAP across Bing Places, Apple Business Connect, Yelp, LinkedIn Company Page, Chamber of Commerce (Morrisville / Cary / Greater Raleigh), Clutch, GoodFirms, and DesignRush; publish verified social profiles cleanly in `Organization.sameAs`.
-   - **Days 31–60:** Expand regional NC service guides (Cary, Raleigh, Durham, Research Triangle) and publish technical teardowns in `/resources/`.
-   - **Days 61–90:** Acquire authentic industry citations, guest technical articles, and real client reviews/case studies (only with verifiable metrics and written client consent).
-5. **Analytics Integration (When Owner IDs Are Ready):**
-   - Add Google Analytics 4 (`G-XXXXXXXXXX`) / GTM snippet and/or Microsoft Clarity tracking tag cleanly before `</head>` or via Netlify Snippet Injection, plus track `form_submit` on `#quote-form` (`get-a-quote.html`), CTA clicks, and AI chat submissions (`assets/js/app.js`).
-6. **Live Core Web Vitals Audit:**
-   - Local Chrome remote debugging was unavailable (`DevToolsActivePort` not active). Run Google PageSpeed Insights (`https://pagespeed.web.dev/`) on mobile and desktop after deployment and verify LCP/INP/CLS scores.
+- **6 Dedicated Service Pages (`/services/*.html`):** Built on Bootstrap 5.3 + scoped CSS (`assets/css/azora-pages.css`) with unique metadata, single H1, direct-answer intros, Problems Solved, How Azora Helps, Capabilities & Benefits, Industry Use Cases, 4-Step Delivery Process, AEO FAQs (`FAQPage` schema), internal links, and contextual CTAs.
+- **Morrisville, NC Local Page (`/morrisville-nc`):** Targets Morrisville HQ (`1015 Glendale Chase Ct, Morrisville, NC 27560, USA`, `(984) 388-8298`) and nearby Wake/Durham service areas (Cary, Raleigh, Durham, Research Triangle Park) without falsely claiming physical branch offices elsewhere.
+- **Resource Hub (`/resources` + 4 Cluster A–D Guides):** Built with Bootstrap 5.3, `CollectionPage` / `Article` / `BreadcrumbList` schema, and mutual internal links between articles, services, plans, and quotes.
+- **Google Branding & Image SEO:** Crawlable `/favicon.ico`, PNG favicons (`32`, `48`, `96`), `apple-touch-icon.png` (`180x180`), `azora-logo-512.png`, `azora-og-1200x630.png`, `800x500` compressed `azora-*.jpg` plan visuals with explicit `width`/`height` attributes, and cleared `imgdata.js` base64 bloat.
+- **Indexing, Redirects & GEO:** `sitemap.xml` (18 canonical URLs + 8 `<image:image>` entries), `robots.txt`, `llms.txt`, single-hop `301` redirects in `_redirects`, `.htaccess`, `vercel.json`, `netlify.toml`, and `server.mjs`, plus `noindex, nofollow` & `X-Robots-Tag` headers for admin/utility pages.
+
+---
+
+## 4. Verified Local Test Results
+
+- **JS & Serverless Syntax (`node -c`):** Passed (`0` errors) for `assets/js/{app,data,lead-store,imgdata,chatbot,dashboard}.js`, `server.mjs`, `netlify/functions/{chat,send-lead-email}.mjs`.
+- **Automated Content, Schema & Pricing Validator (`qa-audit.mjs`):** Scanned 22 site HTML files (plus preserved `google6438d683f2511e6a.html` verified `200 OK`), 18 sitemap URLs, and 8 sitemap images — **0 failures** (`ALL QA VALIDATION CHECKS PASSED`).
+- **Local HTTP & Redirect Verification (`node server.mjs` + `curl.exe`):** Confirmed `200 OK` across all 18 public routes, verification file, `favicon.ico`, `robots.txt`, `sitemap.xml`, `llms.txt`, CSS/brand/plan assets; confirmed single-hop `301` redirects for `/hardware`, `/hardware/`, `/plans-services`, `/plans-services/`, `/quote`, `/quote/`, `/services/`; confirmed `404` on nonexistent routes.
+
+---
+
+## 5. Unmeasured Items & External Owner Actions Required
+
+- **Unmeasured Locally (No Real Browser / Lighthouse CLI Installed):** Live Google PageSpeed Insights scores (LCP, INP, CLS) and visual pixel rendering across `390px`, `576px`, `768px`, `1024px`, and `1440px` could not be executed locally because Chrome remote debugging and Lighthouse CLI were unavailable.
+- **External Owner Actions After Deployment:**
+  1. Push/deploy `master` to Netlify production (after reviewing local commits).
+  2. Submit `https://azorasolution.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools and inspect `/`, `/services/*`, `/morrisville-nc`, and `/resources/*`.
+  3. Supply real Google Analytics 4 (`G-...`) / Google Tag Manager / Microsoft Clarity IDs to track `#quote-form`, `tel:`, `mailto:`, pricing CTA, and service CTA conversion events.
+  4. Update Google Business Profile (Morrisville, NC) primary/secondary categories, 6 core services, description, official logo/cover visuals, and review workflow using owner credentials.
+  5. Test Core Web Vitals on live URLs via `https://pagespeed.web.dev/`.

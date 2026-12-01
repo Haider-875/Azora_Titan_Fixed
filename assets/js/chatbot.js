@@ -355,9 +355,9 @@
   // Interactive Website Plans Cards
   function buildWebsitePlansCards() {
     var data = [
-      { id: 'website-essential', name: 'Website Starter', price: '$99/mo', desc: 'Up to 5 pages, mobile-responsive, quote forms, SEO setup.' },
-      { id: 'website-growth', name: 'Website Growth', price: '$185/mo', desc: 'Up to 10 pages, conversion design, Google Business sync.' },
-      { id: 'website-premium', name: 'Website Premium', price: '$249/mo', desc: 'Unlimited sections, CRM funnels, priority 24/7 technical support.' }
+      { id: 'website-essential', name: 'Website Starter', price: '$375/mo', desc: 'Up to 5 pages, mobile-responsive, quote forms, SEO setup.' },
+      { id: 'website-growth', name: 'Website Growth', price: '$475/mo', desc: 'Up to 10 pages, conversion design, Google Business sync.' },
+      { id: 'website-premium', name: 'Website Premium', price: '$599/mo', desc: 'Unlimited sections, CRM funnels, priority technical support.' }
     ];
 
     var wrap = document.createElement('div');
@@ -385,8 +385,8 @@
   function buildMarketingPlansCards() {
     var data = [
       { id: 'marketing-starter', name: 'Local Starter SEO', price: '$285/mo', desc: 'Google Business Profile, local keyword research, citations.' },
-      { id: 'marketing-growth', name: 'Marketing Growth & SEO', price: '$365/mo', desc: 'Local 3-Pack elevation, content strategy, competitor analysis.' },
-      { id: 'marketing-premium', name: 'Market Leader Apex', price: '$399/mo', desc: 'Full local search dominance, review funnels, priority strategist.' }
+      { id: 'marketing-growth', name: 'Marketing Growth & SEO', price: '$365/mo', desc: 'Local Map Pack strategy, content optimization, competitor analysis.' },
+      { id: 'marketing-premium', name: 'Market Leader Apex', price: '$399/mo', desc: 'Comprehensive local authority, conversion funnels, priority strategist.' }
     ];
 
     var wrap = document.createElement('div');
@@ -445,9 +445,9 @@
             '<option value="Email">Via Email</option>' +
           '</select>' +
           '<select class="chat-lead-field" name="preferred_timezone" style="background:#0e1726;color:#fff;">' +
-            '<option value="PKT (UTC+05:00)" selected>PKT (UTC+05:00)</option>' +
-            '<option value="EST (UTC-05:00)">EST (UTC-05:00)</option>' +
+            '<option value="EST (UTC-05:00)" selected>EST (UTC-05:00)</option>' +
             '<option value="CST (UTC-06:00)">CST (UTC-06:00)</option>' +
+            '<option value="MST (UTC-07:00)">MST (UTC-07:00)</option>' +
             '<option value="PST (UTC-08:00)">PST (UTC-08:00)</option>' +
             '<option value="GMT/UTC">GMT / UTC</option>' +
           '</select>' +
@@ -470,7 +470,7 @@
       var skipSchedule = form.skip_schedule && form.skip_schedule.checked;
       var preferredDate = skipSchedule ? '' : (form.preferred_date ? form.preferred_date.value : '');
       var preferredTime = skipSchedule ? '' : (form.preferred_time ? form.preferred_time.value.trim() : '');
-      var timezone = form.preferred_timezone ? form.preferred_timezone.value : 'PKT (UTC+05:00)';
+      var timezone = form.preferred_timezone ? form.preferred_timezone.value : 'EST (UTC-05:00)';
       var preferredMethod = form.preferred_method ? form.preferred_method.value : 'WhatsApp';
 
       if (!name || !email || !email.includes('@')) {

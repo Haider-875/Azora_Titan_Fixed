@@ -60,7 +60,7 @@ function extractScheduleFromLead(lead) {
   return {
     preferred_date: (meta && meta.preferred_date) || lead.preferred_date || null,
     preferred_time: (meta && meta.preferred_time) || lead.preferred_time || null,
-    timezone: (meta && meta.timezone) || lead.preferred_timezone || lead.timezone || 'PKT (UTC+05:00)',
+    timezone: (meta && meta.timezone) || lead.preferred_timezone || lead.timezone || 'EST (UTC-05:00)',
     preferred_method: (meta && meta.preferred_method) || lead.preferred_method || 'Phone',
     followup_status: (meta && meta.followup_status) || lead.followup_status || ((meta && meta.preferred_date) ? 'Preferred Time Received' : 'Not Scheduled'),
     appointment_status: (meta && meta.appointment_status) || lead.appointment_status || ((meta && meta.preferred_date) ? 'Requested' : 'Not Requested')

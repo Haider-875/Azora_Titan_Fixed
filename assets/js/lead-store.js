@@ -27,7 +27,7 @@
             type: 'followup_schedule',
             preferred_date: leadData.preferred_date,
             preferred_time: leadData.preferred_time,
-            timezone: leadData.preferred_timezone || 'PKT (UTC+05:00)',
+            timezone: leadData.preferred_timezone || 'EST (UTC-05:00)',
             preferred_method: leadData.preferred_method || 'Phone',
             followup_status: leadData.followup_status || 'Preferred Time Received',
             appointment_status: leadData.appointment_status || 'Requested',
@@ -36,7 +36,7 @@
         }
         var msg = leadData.message || '';
         if (leadData.preferred_date && !msg.includes('[PREFERRED CALLBACK:')) {
-          msg = '[PREFERRED CALLBACK: ' + leadData.preferred_date + ' at ' + (leadData.preferred_time || 'Convenient Time') + ' (' + (leadData.preferred_timezone || 'PKT') + ') via ' + (leadData.preferred_method || 'Phone') + ' · Status: Awaiting Team Confirmation]\n\n' + msg;
+          msg = '[PREFERRED CALLBACK: ' + leadData.preferred_date + ' at ' + (leadData.preferred_time || 'Convenient Time') + ' (' + (leadData.preferred_timezone || 'EST') + ') via ' + (leadData.preferred_method || 'Phone') + ' · Status: Awaiting Team Confirmation]\n\n' + msg;
         }
 
         var res = await sb.from('azora_leads').insert([{
@@ -92,7 +92,7 @@
           // Follow-up scheduling
           preferred_date: payload.preferred_date || '',
           preferred_time: payload.preferred_time || '',
-          preferred_timezone: payload.preferred_timezone || payload.timezone || 'PKT (UTC+05:00)',
+          preferred_timezone: payload.preferred_timezone || payload.timezone || 'EST (UTC-05:00)',
           preferred_method: payload.preferred_method || 'Phone',
           followup_status: payload.followup_status || (payload.preferred_date ? 'Preferred Time Received' : 'Not Scheduled'),
           appointment_status: payload.appointment_status || (payload.preferred_date ? 'Requested' : 'Not Requested'),

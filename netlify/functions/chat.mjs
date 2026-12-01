@@ -57,62 +57,74 @@ export const AZORA_KNOWLEDGE = {
     address: "1015 GLENDALE CHASE CT, Morrisville, North Carolina, 27560, USA",
     phone: "(984) 388-8298",
     email: "sales@azorasolution.com",
-    hours: "Monday – Friday: 8:00 AM – 7:00 PM EST (24/7 technical helpdesk nationwide)",
-    support: "Nationwide Priority Support across the United States"
+    hours: "Monday – Friday: 8:00 AM – 7:00 PM EST (Proactive US support coverage)",
+    support: "Morrisville, NC Headquarters & US Business Support"
   },
   services: [
     {
+      id: "ai-automation",
+      name: "AI Front Office & AI Automation",
+      pricing: "Custom Scope",
+      description: "AI front-office reception, automated lead qualification, callback scheduling, and CRM workflow automation."
+    },
+    {
+      id: "custom-software",
+      name: "Custom Enterprise Software & Cloud Workflows",
+      pricing: "Custom Scope",
+      description: "Bespoke client portals, internal dashboards, and cloud API workflow integrations."
+    },
+    {
       id: "website-development",
-      name: "Website Development",
-      pricing: "From $99/mo (Starter: $99/mo, Growth: $185/mo, Premium: $249/mo)",
+      name: "Website Design & Development",
+      pricing: "From $375/mo (Starter: $375/mo, Growth: $475/mo, Premium: $599/mo)",
       description: "Clean, mobile-optimized business websites built for speed, conversion, and credibility."
     },
     {
       id: "seo-google-maps",
-      name: "SEO & Google Maps Pack",
+      name: "Local SEO & Organic Growth",
       pricing: "From $285/mo (Local Starter: $285/mo, Growth: $365/mo, Market Leader: $399/mo)",
-      description: "Google Business Profile optimization and geo-targeted ranking strategies."
+      description: "Google Business Profile optimization, local citations, and geo-targeted search strategies."
     },
     {
-      id: "ai-automation",
-      name: "AI Automation",
+      id: "digital-growth",
+      name: "Digital Growth & Lead Generation",
       pricing: "Custom Scope",
-      description: "Custom AI automation that reduces repetitive tasks and streamlines business workflows."
+      description: "Targeted conversion landing pages and multi-channel inquiry tracking."
     },
     {
       id: "support-infrastructure",
-      name: "Ongoing Support & Infrastructure",
-      pricing: "Included in monthly plans",
-      description: "Proactive website maintenance, uptime monitoring, and dependable technical support."
+      name: "Website Maintenance & Technical Support",
+      pricing: "Included in monthly plans / Retainer",
+      description: "Proactive website maintenance, uptime monitoring, security hardening, and dependable technical support."
     }
   ],
   websitePlans: [
     {
       id: "website-essential",
       name: "Website Starter",
-      price: "$99/mo",
-      bestFor: "Small businesses & local startups with limited budget",
+      price: "$375/mo",
+      bestFor: "Small businesses & local startups",
       desc: "Up to 5 pages, mobile-responsive, quote forms, basic SEO setup."
     },
     {
       id: "website-growth",
       name: "Website Growth",
-      price: "$185/mo",
+      price: "$475/mo",
       bestFor: "Growing service businesses needing more pages & conversion",
       desc: "Up to 10 pages, conversion design, Google Business sync, monthly updates."
     },
     {
       id: "website-premium",
       name: "Website Premium",
-      price: "$249/mo",
+      price: "$599/mo",
       bestFor: "High-scale brands & multi-location businesses",
-      desc: "Unlimited sections, CRM funnels, priority 24/7 technical support."
+      desc: "Unlimited sections, conversion funnels, CRM/analytics integration, priority technical support."
     }
   ],
   marketingPlans: [
     { id: "marketing-starter", name: "Local Starter SEO", price: "$285/mo", desc: "Google Business Profile optimization, local keyword research, citations." },
-    { id: "marketing-growth", name: "Marketing Growth & SEO", price: "$365/mo", desc: "Local 3-Pack elevation, content strategy, competitor analysis." },
-    { id: "marketing-premium", name: "Market Leader Apex", price: "$399/mo", desc: "Full local search dominance, review funnels, priority strategist." }
+    { id: "marketing-growth", name: "Marketing Growth & SEO", price: "$365/mo", desc: "Local Map Pack strategy, content optimization, competitor analysis." },
+    { id: "marketing-premium", name: "Market Leader Apex", price: "$399/mo", desc: "Comprehensive local authority, landing page strategy, priority strategist." }
   ]
 };
 
@@ -124,24 +136,24 @@ const CF_FALLBACK_MODEL = '@cf/google/gemma-7b-it';
 
 // High-speed, focused system prompt with scheduling intelligence
 function buildSystemPrompt() {
-  return `You are the intelligent official AI Assistant for Azora Solutions (azorasolution.com), an elite business technology provider based in North Carolina, USA.
-Current Date: Thursday, November 19, 2026.
-Default Timezone: Pakistan Standard Time (PKT, UTC+05:00).
+  return `You are the official AI Assistant for Azora Solutions (azorasolution.com), a digital technology and organic growth company headquartered in Morrisville, North Carolina, USA.
+Default Timezone: US Eastern Time (EST/EDT).
 
 LANGUAGE & COMMUNICATION:
-- Respond in the language the customer uses (English, Urdu, or Roman Urdu).
+- Respond in the language the customer uses.
 - Be helpful, conversational, polite, and direct.
 - Never repeat the same generic canned response. Address what the customer actually asks.
 
 AZORA CORE OFFERINGS:
 1. Website Development:
-   - Starter ($99/mo): Up to 5 pages, mobile-responsive, quote forms, basic SEO setup. Best for small businesses and startups.
-   - Growth ($185/mo): Up to 10 pages, conversion design, Google Business sync, monthly updates. Best for growing companies.
-   - Premium ($249/mo): Unlimited sections, conversion funnels, CRM/analytics integration, priority 24/7 technical support.
-   * E-commerce & online payment integrations are built on Website Premium or custom scopes.
-2. Local SEO & Google Maps: Local Starter ($285/mo), Marketing Growth ($365/mo), Market Leader Apex ($399/mo).
-3. AI Automation: Custom business automation, CRM lead routing, document processing, repetitive task elimination.
-* POS HARDWARE: Azora DOES NOT sell or retail physical POS hardware. If asked about Clover or PAX terminals, politely explain you specialize in software, web, SEO, and AI services, and offer to connect them with the team. Never list hardware prices or products.
+   - Starter ($375/mo): Up to 5 pages, mobile-responsive, quote forms, basic SEO setup.
+   - Growth ($475/mo): Up to 10 pages, conversion design, Google Business sync, monthly updates.
+   - Premium ($599/mo): Unlimited sections, conversion funnels, CRM/analytics integration, priority technical support.
+2. Local SEO & Organic Growth: Local Starter ($285/mo), Marketing Growth ($365/mo), Market Leader ($399/mo).
+3. AI Front Office & AI Automation: Custom AI inquiry capture, CRM lead routing, scheduling workflows.
+4. Custom Enterprise Software & Cloud Workflows: Internal dashboards, client portals, cloud API integrations.
+5. Digital Growth & Lead Generation and Website Maintenance & Technical Support.
+* SCOPE BOUNDARY: Azora Solutions delivers software, web development, AI automation, Local SEO, digital growth, and technical support (not physical payment hardware retail).
 
 CRITICAL RULES (FOLLOW STRICTLY):
 1. BREVITY & RELEVANCE: Keep replies to 2-4 sentences (under 60 words). Answer the exact question asked.
@@ -152,7 +164,7 @@ CRITICAL RULES (FOLLOW STRICTLY):
    - When a customer wants a proposal, quote, consultation, or callback:
      Ask: "What date and time would be convenient for our team to contact you?"
    - When the customer gives a time (e.g. "Tomorrow at 3 PM"):
-     Acknowledge the preference: "Understood. I will record your preferred callback time as tomorrow at 3 PM PKT (November 20, 2026). Our team will review your request and confirm the follow-up accordingly."
+     Acknowledge the preference: "Understood. I will record your preferred callback time as requested. Our team will review your request and confirm the follow-up accordingly."
      Then ask their preferred contact method: "Would you prefer a phone call, WhatsApp, or email?" [ACTION:SHOW_LEAD_FORM]
 4. CALLBACK STATUS QUESTIONS ("When will your team contact me?" / "Is my callback confirmed?"):
    - If a preferred time was mentioned: State that their preferred callback time is recorded for that date/time, but is awaiting team review/confirmation.
@@ -238,7 +250,7 @@ function generateSmartFallbackResponse(query, history = []) {
     const timeMatch = allHistoryText.match(/tomorrow at 3 pm|3:00 pm|3 pm|\d{1,2}(?::\d{2})?\s*(?:am|pm)/i);
     if (timeMatch) {
       return {
-        reply: `Your preferred callback time is recorded for ${timeMatch[0]} PKT (November 20, 2026). Our team has not yet confirmed this time, but your request is saved and available to our team.`,
+        reply: `Your preferred callback time is recorded for ${timeMatch[0]}. Our team has not yet confirmed this time, but your request is saved for follow-up.`,
         action: null
       };
     }
@@ -248,7 +260,7 @@ function generateSmartFallbackResponse(query, history = []) {
     };
   }
 
-  // 2. POS Hardware Refusal / Redirect to Software
+  // 2. Scope Boundary Redirect for Unrelated Queries
   if (
     q.includes('pos') ||
     q.includes('terminal') ||
@@ -259,7 +271,7 @@ function generateSmartFallbackResponse(query, history = []) {
     q.includes('card reader')
   ) {
     return {
-      reply: "Azora Solutions specializes in custom website development, Local SEO, and AI automation. We do not retail POS hardware, but our engineers can integrate software with your existing payment setups. Would you like our team to get in touch?",
+      reply: "Azora Solutions focuses on AI Front Office automation, Custom Enterprise Software, Website Development, Local SEO, Digital Growth, and Technical Support. Would you like to explore one of those services with our team?",
       action: null
     };
   }
@@ -291,10 +303,10 @@ function generateSmartFallbackResponse(query, history = []) {
     };
   }
 
-  // 4. Follow-up scheduling acknowledgment ("Tomorrow at 3 PM")
+  // 4. Follow-up scheduling acknowledgment
   if (q.includes('tomorrow at 3') || q.includes('3 pm') || q.includes('3:00 pm') || q.includes('morning') || q.includes('afternoon')) {
     return {
-      reply: "Understood. I will record your preferred callback time as tomorrow at 3 PM PKT (November 20, 2026). Our team will review your request and confirm the follow-up accordingly. Would you prefer a phone call, WhatsApp, or email?",
+      reply: "Understood. I will record your preferred callback time for our team to review. Would you prefer a phone call, WhatsApp, or email?",
       action: 'show_lead_form'
     };
   }
@@ -356,7 +368,7 @@ function generateSmartFallbackResponse(query, history = []) {
     q.includes('hours')
   ) {
     return {
-      reply: "Azora Solutions is located in Morrisville, North Carolina, USA. You can call our team at (984) 388-8298 or email sales@azorasolution.com. Our technical helpdesk operates 24/7 nationwide.",
+      reply: "Azora Solutions is located at 1015 Glendale Chase Ct, Morrisville, North Carolina, USA. You can call our team at (984) 388-8298 or email sales@azorasolution.com.",
       action: null
     };
   }
@@ -364,7 +376,7 @@ function generateSmartFallbackResponse(query, history = []) {
   // 9. Changed requirements (e.g. simple brochure or no online store)
   if (q.includes('simple') || q.includes('brochure') || q.includes('4 page') || q.includes('not to sell online')) {
     return {
-      reply: "For a simple 4-page brochure website, our Website Starter ($99/mo) is the ideal fit. It includes up to 5 mobile-responsive pages and quote forms. Would you like to review the starter details?",
+      reply: "For a simple 4-page brochure website, our Website Starter ($375/mo) is the ideal fit. It includes up to 5 mobile-responsive pages and quote forms. Would you like to review the starter details?",
       action: 'show_website_plans'
     };
   }
@@ -372,7 +384,7 @@ function generateSmartFallbackResponse(query, history = []) {
   // 10. Clothing store / E-commerce with payments
   if ((q.includes('clothing') || q.includes('store') || q.includes('ecommerce') || q.includes('e-commerce') || q.includes('dukan') || q.includes('shop')) && (q.includes('payment') || q.includes('online') || q.includes('sell'))) {
     return {
-      reply: "For an online store with payments, we recommend Website Premium ($249/mo) or a custom scope with payment gateway setup. Do you have a preferred gateway like Stripe or PayPal?",
+      reply: "For an online store with payments, we recommend Website Premium ($599/mo) or a custom enterprise software scope. Do you have a preferred workflow or integration in mind?",
       action: 'show_website_plans'
     };
   }
@@ -393,7 +405,7 @@ function generateSmartFallbackResponse(query, history = []) {
     q.includes('cheap')
   ) {
     return {
-      reply: "Our transparent monthly packages are: Website Starter ($99/mo), Website Growth ($185/mo), and Website Premium ($249/mo). Local SEO plans start from $285/mo. Would you like more details on web development or SEO?",
+      reply: "Our website packages are Starter ($375/mo), Growth ($475/mo), and Premium ($599/mo). Local SEO packages start at $285/mo ($285, $365, and $399/mo). Would you like more details on web development or SEO?",
       action: 'show_website_plans'
     };
   }
@@ -413,7 +425,7 @@ function generateSmartFallbackResponse(query, history = []) {
     q.includes('sign up')
   ) {
     return {
-      reply: "I would be delighted to arrange a custom proposal for your business. What date and time would be convenient for our team to contact you?",
+      reply: "I would be glad to help arrange a custom proposal for your business. What date and time would be convenient for our team to contact you?",
       action: null
     };
   }
@@ -421,7 +433,7 @@ function generateSmartFallbackResponse(query, history = []) {
   // 13. Website Plans General
   if (q.includes('website') || q.includes('web dev') || q.includes('web design') || q.includes('site banani') || q.includes('web')) {
     return {
-      reply: "We build fast, conversion-focused websites across 3 plans: Starter ($99/mo), Growth ($185/mo), and Premium ($249/mo). What industry is your business in?",
+      reply: "We build fast, conversion-focused websites across 3 plans: Starter ($375/mo), Growth ($475/mo), and Premium ($599/mo). What industry is your business in?",
       action: 'show_website_plans'
     };
   }
@@ -429,7 +441,7 @@ function generateSmartFallbackResponse(query, history = []) {
   // 14. SEO & Google Maps
   if (q.includes('seo') || q.includes('google map') || q.includes('ranking') || q.includes('3-pack') || q.includes('marketing') || q.includes('traffic')) {
     return {
-      reply: "Our Local SEO & Google Maps plans start at $285/mo for single-location businesses, scaling to $365/mo for competitive markets. What city or service area are you targeting?",
+      reply: "Our Local SEO & Google Maps plans start at $285/mo, scaling to $365/mo and $399/mo for competitive markets. What city or service area are you targeting?",
       action: 'show_marketing_plans'
     };
   }
