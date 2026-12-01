@@ -1,53 +1,25 @@
-/* Azora Solutions — catalog & services shared data */
+/* Azora Solutions — services & plans shared data (POS hardware removed; pricing strictly preserved) */
 window.AZ_DATA = {
-  products: [
-    { id: 'clover-station-duo', brand: 'clover', name: 'Clover Station Duo', category: 'Countertop System', lease: '$84.99', retail: '$1,799.99', tagline: 'Feature-heavy dual-screen terminal setup', image: 'assets/img/products/clover-station-duo.jpg', stock: 'in_stock',
-      specs: [['Cashier Display','Large Touch'],['Receipt Printer','High-Speed Built-in'],['Client Display','Customer-Facing'],['Cash Drawer','Included'],['Barcode Scanner','Included']],
-      features: ['Large cashier-facing touch display','High-speed receipt printer','Client-facing display','Integrated cash drawer','Barcode scanner'] },
-    { id: 'audrey-a7', brand: 'bundles', name: 'Audrey A7 Bundle', category: 'Enterprise Bundle', lease: '$79.99', retail: '$2,599.99', tagline: 'Premium enterprise full kit', image: 'assets/img/products/audrey-a7.jpg', stock: 'in_stock',
-      specs: [['Cashier Display','21.5"'],['Customer Display','10" Touch'],['Processor','Intel i5'],['Storage','128 GB M.2'],['Bundled','Scanner + Drawer + Printer']],
-      features: ['21.5" Cashier Display','10" Touch Capable Customer Display','Intel i5 Processor','128 GB M.2 Drive','Bundled with scanner, cash drawer, and receipt printer'] },
-    { id: 'audrey-a5-ii', brand: 'bundles', name: 'Audrey A5-II Bundle', category: 'Pro Bundle', lease: '$69.99', retail: '$2,299.99', tagline: 'Mid-tier standard retail bundle', image: 'assets/img/products/audrey-a5-ii.jpg', stock: 'in_stock',
-      specs: [['Cashier Display','15.6"'],['Customer Display','10" Touch'],['Processor','Intel i3'],['Storage','64 GB SSD'],['Bundled','Scanner + Drawer + Printer']],
-      features: ['15.6" Cashier Display','10" Touch Capable Customer Display','Intel i3 Processor','64 GB SSD','Bundled with scanner, cash drawer, and receipt printer'] },
-    { id: 'pax-a920-pro', brand: 'pax', name: 'PAX A920 Pro', category: 'Mobile Smart Terminal', lease: '$54.99', retail: '$600', tagline: 'High-end mobile terminal with Android 10 and internal printer', image: 'assets/img/products/pax-a920-pro.jpg', stock: 'in_stock',
-      specs: [['OS','PayDroid Android'],['Display','5.5"'],['Printer','40 lines/sec'],['Design','High Mobility']],
-      features: ['PayDroid Android OS','5.5" display','Rapid 40 lines/sec thermal printer','High mobility design'] },
-    { id: 'clover-mini-v3', brand: 'clover', name: 'Clover Mini v3', category: 'Compact Countertop', lease: '$49.99', retail: '$550', tagline: 'Compact advanced countertop POS system', image: 'assets/img/products/clover-mini-v3.jpg', stock: 'in_stock',
-      specs: [['Form Factor','Compact Countertop'],['Card Reader','Contactless / Chip'],['Receipt Printer','Thermal Customer-Facing'],['Interface','Intuitive Touch UI']],
-      features: ['Compact countertop POS','Built-in contactless/chip reader','Customer-facing thermal receipt printer','Intuitive touch UI'] },
-    { id: 'joy-j14', brand: 'bundles', name: 'Joy J14 Bundle', category: 'Value Bundle', lease: '$44.99', retail: '$1,399.99', tagline: 'Feature-light entry bundle', image: 'assets/img/products/joy-j14.jpg', stock: 'in_stock',
-      specs: [['Cashier Display','14"'],['Customer Display','None'],['Processor','J1800'],['Storage','64 GB SSD'],['Bundled','Scanner + Drawer + Printer']],
-      features: ['14" Cashier Display','No Customer Display','J1800 Processor','64 GB SSD','Bundled with scanner, cash drawer, and receipt printer'] },
-    { id: 'clover-flex', brand: 'clover', name: 'Clover Flex', category: 'Handheld Terminal', lease: '$39.99', retail: '$399', tagline: 'Handheld mobile terminal with built-in scanning', image: 'assets/img/products/clover-flex.jpg', stock: 'in_stock',
-      specs: [['Form Factor','Handheld'],['Barcode Scanner','Built-in'],['Receipt Printer','Built-in'],['Connectivity','WiFi / LTE']],
-      features: ['Ultra-mobile handheld POS terminal','Built-in barcode scanner','Receipt printer','WiFi/LTE connectivity'] },
-    { id: 'dejavoo-z9', brand: 'dejavoo', name: 'Dejavoo Z9', category: 'Mobile PIN Pad', lease: '$34.99', retail: '$450', tagline: 'Wireless mobile PIN pad with high battery capacity', image: 'assets/img/products/dejavoo-z9.jpg', stock: 'in_stock',
-      specs: [['Form Factor','Mobile Standalone'],['Battery','Ultra-Lasting'],['Card Reader','Magstripe + Contactless'],['Environment','Wireless Merchant']],
-      features: ['Mobile standalone PIN pad','Ultra-lasting battery for wireless merchant environments','Built-in magnetic stripe and contactless readers'] },
-    { id: 'dejavoo-qd4', brand: 'dejavoo', name: 'Dejavoo QD4', category: 'Smart Terminal', lease: '$32.99', retail: '$350', tagline: 'Smart Android handheld with small integrated thermal printer', image: 'assets/img/products/dejavoo-qd4.jpg', stock: 'in_stock',
-      specs: [['OS','Secure Android'],['Processor','Quad-Core'],['Display','5.5" Color Touch'],['Printer','58mm Thermal'],['Scanner','1D/2D Built-in']],
-      features: ['Secure Android system','Quad-Core processor','5.5" color touch panel','58mm thermal printer','1D/2D built-in barcode scanner'] },
-    { id: 'dejavoo-z11', brand: 'dejavoo', name: 'Dejavoo Z11', category: 'Payment Terminal', lease: '$29.99', retail: '$300', tagline: 'Compact, essential dial/IP/WiFi countertop terminal', image: 'assets/img/products/dejavoo-z11.jpg', stock: 'in_stock',
-      specs: [['Card Reader','EMV / NFC Contactless'],['Connectivity','Dial / IP / WiFi'],['Display','2.4" Color LCD'],['Memory','192 MB']],
-      features: ['EMV/NFC Contactless built-in','Tri-Comm capability (Dial, IP, WiFi)','2.4" Color LCD backlight','192MB memory'] }
-  ],
+  products: [],
   services: [
-    { id: 'ai-automation', name: 'AI Automation', category: 'Core Service', lease: 'Custom', icon: 'cpu',
-      blurb: 'Custom AI automation that reduces repetitive tasks and streamlines day-to-day business workflows.',
-      features: ['Automated business workflows', 'CRM & lead capture automations', 'Document & invoice processing', 'Custom AI agent integrations'] },
-    { id: 'website-development', name: 'Website Development', category: 'Core Service', lease: '$99/mo', icon: 'globe',
+    { id: 'ai-automation', name: 'AI Front Office & AI Automation', category: 'Core Service', lease: 'Custom', icon: 'cpu',
+      blurb: 'Custom AI front office assistants and workflow automations that capture leads, book appointments, and eliminate repetitive tasks.',
+      features: ['24/7 AI lead intake & response', 'Automated scheduling & routing', 'CRM & calendar workflow sync', 'Custom business AI assistants'] },
+    { id: 'custom-software', name: 'Custom Enterprise Software & Cloud Workflows', category: 'Core Service', lease: 'Custom', icon: 'cpu',
+      blurb: 'Bespoke business software, cloud workflow bridges, and internal dashboards engineered around your operational rules.',
+      features: ['Custom internal portals & dashboards', 'API & legacy system integrations', 'Cloud workflow automation', 'Role-based access & reliability'] },
+    { id: 'website-development', name: 'Website Design & Development', category: 'Core Service', lease: '$99/mo', icon: 'globe',
       blurb: 'Clean, mobile-optimized business websites built for speed, conversion, and credibility—turning visitors into calls, appointments, and repeat buyers.',
-      features: ['Conversion-focused architecture', 'Mobile-first ultra-responsive UI', 'Speed & Core Web Vitals optimization', 'Lead capture & forms integration'] },
-    { id: 'seo-google-maps', name: 'SEO & Google Maps Pack', category: 'Core Service', lease: '$285/mo', icon: 'map',
-      blurb: 'Google Business Profile optimization and geo-targeted strategies that help local businesses become more visible to nearby customers.',
-      features: ['Google Business Profile optimization', 'Local 3-Pack rank elevation', 'Geo-targeted citations & audit', 'Local review management workflow'] },
-    { id: 'digital-growth', name: 'Digital Growth Campaigns', category: 'Core Service', lease: 'Custom', icon: 'trend',
+      features: ['Conversion-focused architecture', 'Mobile-first responsive UI', 'Speed & Core Web Vitals optimization', 'Lead capture & forms integration'] },
+    { id: 'seo-google-maps', name: 'Local SEO & Organic Growth', category: 'Core Service', lease: '$285/mo', icon: 'map',
+      blurb: 'Google Business Profile optimization, technical SEO, and geo-targeted strategies that help local businesses reach nearby customers.',
+      features: ['Google Business Profile optimization', 'Local search & Maps visibility', 'Geo-targeted citations & audit', 'Review management workflow'] },
+    { id: 'digital-growth', name: 'Digital Growth & Lead Generation', category: 'Core Service', lease: 'Custom', icon: 'trend',
       blurb: 'Targeted landing pages, content strategies, and multi-channel conversion tracking designed to create a consistent flow of enquiries.',
-      features: ['Dedicated high-conversion landing pages', 'Multi-channel lead tracking', 'Content & acquisition strategy', 'Real-time performance analytics'] },
-    { id: 'support-infrastructure', name: 'Ongoing Support & Infrastructure', category: 'Core Service', lease: 'Included', icon: 'shield',
-      blurb: 'Proactive website maintenance, uptime monitoring, monthly content updates, and dependable technical support.',
-      features: ['24/7 uptime & health monitoring', 'Regular security patching & backups', 'Monthly content updates & edits', 'Priority engineer helpdesk access'] },
+      features: ['Dedicated high-conversion landing pages', 'Multi-channel lead tracking', 'Content & acquisition strategy', 'Performance analytics setup'] },
+    { id: 'support-infrastructure', name: 'Website Maintenance & Technical Support', category: 'Core Service', lease: 'Included', icon: 'shield',
+      blurb: 'Proactive website maintenance, monitoring, monthly content updates, and dependable technical support.',
+      features: ['Proactive health & uptime monitoring', 'Regular security patching & backups', 'Monthly content updates & edits', 'Responsive engineering support'] },
     { id: 'website-essential', name: 'Website Starter Plan', category: 'Web Design', lease: '$99', icon: 'globe',
       blurb: 'A professional business website built to establish credibility and convert traffic.',
       features: ['Mobile responsive design', 'Up to 5 website pages', 'Contact & quote forms', 'Basic SEO setup', 'Security & speed optimization'] },
@@ -87,7 +59,7 @@ window.AZ_DATA = {
         'Security & speed optimization'
       ],
       ctaText: 'Get Started',
-      ctaHref: '/quote?type=plan&product=website-essential'
+      ctaHref: '/get-a-quote?type=plan&product=website-essential'
     },
     {
       id: 'website-growth',
@@ -108,7 +80,7 @@ window.AZ_DATA = {
         'Monthly website updates'
       ],
       ctaText: 'Choose Growth',
-      ctaHref: '/quote?type=plan&product=website-growth'
+      ctaHref: '/get-a-quote?type=plan&product=website-growth'
     },
     {
       id: 'website-premium',
@@ -129,7 +101,7 @@ window.AZ_DATA = {
         'Ongoing improvements'
       ],
       ctaText: 'Go Premium',
-      ctaHref: '/quote?type=plan&product=website-premium'
+      ctaHref: '/get-a-quote?type=plan&product=website-premium'
     }
   ],
   marketingPlans: [
@@ -152,7 +124,7 @@ window.AZ_DATA = {
         'Monthly strategy review'
       ],
       ctaText: 'Get Started',
-      ctaHref: '/quote?type=plan&product=marketing-starter'
+      ctaHref: '/get-a-quote?type=plan&product=marketing-starter'
     },
     {
       id: 'marketing-growth',
@@ -173,7 +145,7 @@ window.AZ_DATA = {
         'Monthly ROI & ranking report'
       ],
       ctaText: 'Choose Growth',
-      ctaHref: '/quote?type=plan&product=marketing-growth'
+      ctaHref: '/get-a-quote?type=plan&product=marketing-growth'
     },
     {
       id: 'marketing-premium',
@@ -194,7 +166,7 @@ window.AZ_DATA = {
         'Priority strategy & support'
       ],
       ctaText: 'Go Premium',
-      ctaHref: '/quote?type=plan&product=marketing-premium'
+      ctaHref: '/get-a-quote?type=plan&product=marketing-premium'
     }
   ]
 };

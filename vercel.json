@@ -5,94 +5,49 @@
     {
       "source": "/(.*)",
       "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
-        },
-        {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=()"
-        }
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
       ]
     },
     {
       "source": "/assets/(.*)",
       "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(dashboard|admin-inventory|success)(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     }
   ],
+  "redirects": [
+    { "source": "/hardware", "destination": "/services", "permanent": true },
+    { "source": "/hardware/", "destination": "/services", "permanent": true },
+    { "source": "/plans-services", "destination": "/plans", "permanent": true },
+    { "source": "/plans-services/", "destination": "/plans", "permanent": true },
+    { "source": "/quote", "destination": "/get-a-quote", "permanent": true },
+    { "source": "/quote/", "destination": "/get-a-quote", "permanent": true }
+  ],
   "rewrites": [
-    {
-      "source": "/api/lead",
-      "destination": "/api/lead.js"
-    },
-    {
-      "source": "/google6438d683f2511e6a.html",
-      "destination": "/google6438d683f2511e6a.html"
-    },
-    {
-      "source": "/google6438d683f2511e6a",
-      "destination": "/google6438d683f2511e6a.html"
-    },
-    {
-      "source": "/hardware",
-      "destination": "/hardware.html"
-    },
-    {
-      "source": "/services",
-      "destination": "/services.html"
-    },
-    {
-      "source": "/plans",
-      "destination": "/plans.html"
-    },
-    {
-      "source": "/plans-services",
-      "destination": "/plans-services.html"
-    },
-    {
-      "source": "/about",
-      "destination": "/about.html"
-    },
-    {
-      "source": "/client-success",
-      "destination": "/client-success.html"
-    },
-    {
-      "source": "/get-a-quote",
-      "destination": "/get-a-quote.html"
-    },
-    {
-      "source": "/quote",
-      "destination": "/quote.html"
-    },
-    {
-      "source": "/success",
-      "destination": "/success.html"
-    },
-    {
-      "source": "/admin-inventory",
-      "destination": "/admin-inventory.html"
-    },
-    {
-      "source": "/dashboard",
-      "destination": "/dashboard.html"
-    }
+    { "source": "/api/lead", "destination": "/api/lead.js" },
+    { "source": "/google6438d683f2511e6a.html", "destination": "/google6438d683f2511e6a.html" },
+    { "source": "/google6438d683f2511e6a", "destination": "/google6438d683f2511e6a.html" },
+    { "source": "/services", "destination": "/services.html" },
+    { "source": "/services/:slug", "destination": "/services/:slug.html" },
+    { "source": "/plans", "destination": "/plans.html" },
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/client-success", "destination": "/client-success.html" },
+    { "source": "/get-a-quote", "destination": "/get-a-quote.html" },
+    { "source": "/morrisville-nc", "destination": "/morrisville-nc.html" },
+    { "source": "/resources", "destination": "/resources.html" },
+    { "source": "/resources/:slug", "destination": "/resources/:slug.html" },
+    { "source": "/success", "destination": "/success.html" },
+    { "source": "/admin-inventory", "destination": "/admin-inventory.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" }
   ]
 }

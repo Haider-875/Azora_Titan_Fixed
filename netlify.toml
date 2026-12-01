@@ -35,24 +35,138 @@
   to = "/google6438d683f2511e6a.html"
   status = 200
 
+# Legacy POS & Duplicate Consolidations (301)
 [[redirects]]
   from = "/hardware"
-  to = "/hardware.html"
-  status = 200
+  to = "/services"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/hardware/"
-  to = "/hardware.html"
-  status = 200
+  to = "/services"
+  status = 301
+  force = true
 
+[[redirects]]
+  from = "/hardware.html"
+  to = "/services"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/plans-services"
+  to = "/plans"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/plans-services/"
+  to = "/plans"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/plans-services.html"
+  to = "/plans"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/quote"
+  to = "/get-a-quote"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/quote/"
+  to = "/get-a-quote"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/quote.html"
+  to = "/get-a-quote"
+  status = 301
+  force = true
+
+# Trailing Slash Normalization (301)
+[[redirects]]
+  from = "/services/"
+  to = "/services"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/plans/"
+  to = "/plans"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/about/"
+  to = "/about"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/client-success/"
+  to = "/client-success"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/get-a-quote/"
+  to = "/get-a-quote"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/morrisville-nc/"
+  to = "/morrisville-nc"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/resources/"
+  to = "/resources"
+  status = 301
+  force = true
+
+# Clean Public Rewrites (200)
 [[redirects]]
   from = "/services"
   to = "/services.html"
   status = 200
 
 [[redirects]]
-  from = "/services/"
-  to = "/services.html"
+  from = "/services/ai-front-office"
+  to = "/services/ai-front-office.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/custom-software"
+  to = "/services/custom-software.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/website-development"
+  to = "/services/website-development.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/local-seo"
+  to = "/services/local-seo.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/digital-growth"
+  to = "/services/digital-growth.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/technical-support"
+  to = "/services/technical-support.html"
   status = 200
 
 [[redirects]]
@@ -61,27 +175,7 @@
   status = 200
 
 [[redirects]]
-  from = "/plans/"
-  to = "/plans.html"
-  status = 200
-
-[[redirects]]
-  from = "/plans-services"
-  to = "/plans-services.html"
-  status = 200
-
-[[redirects]]
-  from = "/plans-services/"
-  to = "/plans-services.html"
-  status = 200
-
-[[redirects]]
   from = "/about"
-  to = "/about.html"
-  status = 200
-
-[[redirects]]
-  from = "/about/"
   to = "/about.html"
   status = 200
 
@@ -91,28 +185,23 @@
   status = 200
 
 [[redirects]]
-  from = "/client-success/"
-  to = "/client-success.html"
-  status = 200
-
-[[redirects]]
   from = "/get-a-quote"
   to = "/get-a-quote.html"
   status = 200
 
 [[redirects]]
-  from = "/get-a-quote/"
-  to = "/get-a-quote.html"
+  from = "/morrisville-nc"
+  to = "/morrisville-nc.html"
   status = 200
 
 [[redirects]]
-  from = "/quote"
-  to = "/quote.html"
+  from = "/resources"
+  to = "/resources.html"
   status = 200
 
 [[redirects]]
-  from = "/quote/"
-  to = "/quote.html"
+  from = "/resources/*"
+  to = "/resources/:splat.html"
   status = 200
 
 [[redirects]]
@@ -136,3 +225,23 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/assets/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/dashboard*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/admin-inventory*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/success*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

@@ -10,7 +10,7 @@ function escapeHtml(value) {
 }
 
 function formatLeadType(eventType, items) {
-  if (eventType === 'hardware_quote') return 'Hardware Quote';
+  if (eventType === 'hardware_quote') return 'Service / Solution Quote';
   if (eventType === 'website_quote') return 'Website Development';
   if (eventType === 'seo_quote') return 'Local SEO';
   if (eventType === 'marketing_quote') return 'Digital Marketing';
@@ -18,7 +18,7 @@ function formatLeadType(eventType, items) {
   if (eventType === 'service_quote') return 'Service Enquiry';
   if (eventType === 'contact_request') return 'Contact Request / Chatbot Lead';
   if (eventType === 'quote_submitted') {
-    if (items && items.length > 0) return 'Hardware Quote';
+    if (items && items.length > 0) return 'Service / Plan Quote';
     return 'General Quote Request';
   }
   return (eventType || 'General Enquiry').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -76,7 +76,7 @@ function generateEmailHtml(lead) {
   const locations = escapeHtml(lead.locations || '1');
   const message = lead.message ? escapeHtml(lead.message).replace(/\n/g, '<br/>') : 'No additional comments provided.';
   const ref = escapeHtml(lead.ref || `AZ-${lead.id || Date.now()}`);
-  const pageUrl = /^https?:\/\//i.test(lead.page_url || '') ? escapeHtml(lead.page_url) : 'https://azorasolution.com/quote';
+  const pageUrl = /^https?:\/\//i.test(lead.page_url || '') ? escapeHtml(lead.page_url) : 'https://azorasolution.com/get-a-quote';
   const submittedAt = lead.created_at ? new Date(lead.created_at).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'medium' }) + ' (New York time)' : new Date().toUTCString();
   const schedule = extractScheduleFromLead(lead);
 

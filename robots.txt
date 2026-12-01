@@ -1,8 +1,11 @@
 User-agent: *
 Allow: /
+Allow: /assets/
 Disallow: /admin-inventory
 Disallow: /admin-inventory.html
 Disallow: /dashboard
 Disallow: /dashboard.html
+Disallow: /success
+Disallow: /success.html
 
 Sitemap: https://azorasolution.com/sitemap.xml

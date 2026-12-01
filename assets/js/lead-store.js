@@ -10,7 +10,7 @@
     if (/website|starter|growth|premium/.test(name)) return 'website_quote';
     if (name.includes('seo')) return 'seo_quote';
     if (name.includes('marketing')) return 'marketing_quote';
-    if (items.length) return 'hardware_quote';
+    if (items.length) return 'service_quote';
     if (payload.business === 'Chatbot Custom Inquiry') return 'contact_request';
     return 'general_quote';
   }

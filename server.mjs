@@ -1,5 +1,5 @@
 // Azora Solutions — Local Development & Preview Server
-// Serves static website files and live /api/lead endpoint
+// Serves static website files, 301 SEO redirects, and live API endpoints
 import 'dotenv/config';
 import http from 'http';
 import fs from 'fs';
@@ -21,15 +21,45 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.xml': 'application/xml',
   '.txt': 'text/plain; charset=utf-8'
 };
 
+const REDIRECTS_301 = {
+  '/hardware': '/services',
+  '/hardware/': '/services',
+  '/hardware.html': '/services',
+  '/plans-services': '/plans',
+  '/plans-services/': '/plans',
+  '/plans-services.html': '/plans',
+  '/quote': '/get-a-quote',
+  '/quote/': '/get-a-quote',
+  '/quote.html': '/get-a-quote',
+  '/services/': '/services',
+  '/plans/': '/plans',
+  '/about/': '/about',
+  '/client-success/': '/client-success',
+  '/get-a-quote/': '/get-a-quote',
+  '/morrisville-nc/': '/morrisville-nc',
+  '/resources/': '/resources'
+};
+
 const server = http.createServer(async (req, res) => {
   const reqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(reqUrl.pathname);
+
+  // 0. 301 Permanent Redirects (preserving query strings)
+  if (REDIRECTS_301[pathname]) {
+    const dest = REDIRECTS_301[pathname] + (reqUrl.search || '');
+    res.statusCode = 301;
+    res.setHeader('Location', dest);
+    res.end();
+    return;
+  }
 
   // 1. API Endpoints
   if (pathname === '/api/chat' || pathname === '/.netlify/functions/chat') {
@@ -105,8 +135,6 @@ const server = http.createServer(async (req, res) => {
   const cleanName = pathname.replace(/^\/+|\/+$/g, '');
   let filePath = path.join(__dirname, pathname === '/' ? 'index.html' : pathname);
 
-  // If a corresponding .html file exists at root (e.g., /services -> services.html),
-  // prefer it over directory index.html (matching Netlify _redirects and Apache .htaccess)
   if (cleanName && fs.existsSync(path.join(__dirname, cleanName + '.html'))) {
     filePath = path.join(__dirname, cleanName + '.html');
   } else if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
@@ -141,9 +169,9 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`\n======================================================`);
-  console.log(`  🚀 Azora Solutions Local Server is running!`);
-  console.log(`  🔗 Website URL:   http://localhost:${PORT}`);
-  console.log(`  📝 Quote Form:   http://localhost:${PORT}/quote`);
-  console.log(`  📡 API Endpoint: http://localhost:${PORT}/api/lead`);
+  console.log(`  Azora Solutions Local Server is running!`);
+  console.log(`  Website URL:   http://localhost:${PORT}`);
+  console.log(`  Quote Form:    http://localhost:${PORT}/get-a-quote`);
+  console.log(`  API Endpoint:  http://localhost:${PORT}/api/lead`);
   console.log(`======================================================\n`);
 });

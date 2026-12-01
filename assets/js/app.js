@@ -2,7 +2,7 @@
    AZORA SOLUTIONS — interactions layer (progressive enhancement)
    Real multi-page site: navigation works without JS.
    This file adds: global custom cursor · mobile menu · scroll FX ·
-   counters · FAQ · product modal · hardware filters · quote preselect/submit ·
+   counters · FAQ · quote preselect/submit ·
    success page hydration · concierge chat · image fallback
    ============================================================ */
 (function () {
@@ -452,7 +452,7 @@
       if (!countEl) return;
       var total = 0;
       sel.forEach(function (id) { var p = ALL.filter(function (x) { return x.id === id; })[0]; if (p) total += money(p.lease); });
-      countEl.textContent = sel.size ? sel.size + ' selected · est. $' + total.toFixed(2) + '/mo' : 'Select any terminals or plans';
+      countEl.textContent = sel.size ? sel.size + ' selected · est. $' + total.toFixed(2) + '/mo' : 'Select any services or plans above';
     }
     AZ.togglePick = function (id, el) {
       if (sel.has(id)) sel.delete(id); else sel.add(id);
@@ -472,7 +472,7 @@
       var itemsHtml = '';
       if (items.length > 0) {
         itemsHtml = '<div class="mt-4 rounded-xl border border-azora-blue/10 bg-azora-mist/60 p-3.5 text-left">' +
-          '<div class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-azora-blue/50 mb-2">Requested Hardware / Plan (' + items.length + ')</div>' +
+          '<div class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-azora-blue/50 mb-2">Requested Solutions / Plans (' + items.length + ')</div>' +
           '<div class="space-y-1.5 max-h-36 overflow-y-auto no-scrollbar">' +
           items.map(function(it){
             var n = typeof it === 'string' ? it : (it.name || it.id);
@@ -492,14 +492,14 @@
           '<span class="inline-flex items-center gap-1.5 rounded-full bg-azora-mist px-3.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-azora-blue/60 mb-2">' +
             'Ref: <strong class="text-azora-red">' + esc(data.ref || 'AZ-PENDING') + '</strong>' +
           '</span>' +
-          '<h2 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-azora-blue">Quote Request Received!</h2>' +
+          '<h2 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-azora-blue">Proposal Request Received!</h2>' +
           '<p class="mt-2.5 text-[13.5px] leading-relaxed text-azora-blue/65 max-w-md mx-auto">' +
-            'Thank you, <strong class="text-azora-blue">' + esc(data.contact || 'there') + '</strong>! Your request for <strong class="text-azora-blue">' + esc(data.business || 'your business') + '</strong> has been safely recorded. Our team is building your fleet proposal and will reach out to <strong class="text-azora-blue">' + esc(data.email || 'you') + '</strong> shortly.' +
+            'Thank you, <strong class="text-azora-blue">' + esc(data.contact || 'there') + '</strong>! Your request for <strong class="text-azora-blue">' + esc(data.business || 'your business') + '</strong> has been safely recorded. Our team is preparing your custom proposal and will reach out to <strong class="text-azora-blue">' + esc(data.email || 'you') + '</strong> shortly.' +
           '</p>' +
           itemsHtml +
           '<div class="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">' +
             '<a href="/success" class="rounded-xl bg-azora-blue px-6 py-3 text-xs font-bold text-white transition-all hover:bg-azora-red hover:shadow-chip">View Full Confirmation</a>' +
-            '<a href="/hardware" class="rounded-xl border border-azora-blue/15 px-5 py-3 text-xs font-bold text-azora-blue transition-all hover:border-azora-blue hover:bg-azora-mist">Hardware Catalog</a>' +
+            '<a href="/plans" class="rounded-xl border border-azora-blue/15 px-5 py-3 text-xs font-bold text-azora-blue transition-all hover:border-azora-blue hover:bg-azora-mist">Browse Plans</a>' +
             '<button type="button" onclick="AZ.closeModal()" class="rounded-xl border border-transparent px-4 py-3 text-xs font-semibold text-azora-blue/60 hover:text-azora-blue">Close</button>' +
           '</div>' +
         '</div>',
@@ -514,12 +514,12 @@
         e.preventDefault();
         var fd = new FormData(form);
         var qParams = new URLSearchParams(location.search);
-        var qProduct = qParams.get('product') || qParams.get('hardware') || qParams.get('plan') || '';
-        var qType = qParams.get('type') || (qProduct.indexOf('website') !== -1 || qProduct.indexOf('marketing') !== -1 ? 'plan' : (qProduct ? 'hardware' : ''));
+        var qProduct = qParams.get('product') || qParams.get('service') || qParams.get('plan') || '';
+        var qType = qParams.get('type') || (qProduct.indexOf('website') !== -1 || qProduct.indexOf('marketing') !== -1 ? 'plan' : (qProduct ? 'service' : ''));
         
         var selectedItemIds = [];
-        // 1. From .quote-hardware-card.selected or .quote-plan-card.selected
-        $$('.quote-hardware-card.selected, .quote-plan-card.selected', form).forEach(function (el) {
+        // 1. From .quote-plan-card.selected
+        $$('.quote-plan-card.selected', form).forEach(function (el) {
           if (el.dataset.id && selectedItemIds.indexOf(el.dataset.id) === -1) selectedItemIds.push(el.dataset.id);
         });
         // 2. From #quote-picks .pick.on
@@ -544,15 +544,13 @@
         });
 
         var eventType = 'general_quote';
-        if (qType === 'hardware' || selectedItems.some(function (it) { return PRODUCTS.some(function (p) { return p.id === it.id; }); })) {
-          eventType = 'hardware_quote';
-        } else if (qType === 'plan' || qProduct.indexOf('website') !== -1 || qProduct.indexOf('growth') !== -1 || qProduct.indexOf('starter') !== -1 || qProduct.indexOf('premium') !== -1) {
+        if (qType === 'plan' || qProduct.indexOf('website') !== -1 || qProduct.indexOf('growth') !== -1 || qProduct.indexOf('starter') !== -1 || qProduct.indexOf('premium') !== -1) {
           eventType = 'website_quote';
-        } else if (qProduct.indexOf('seo') !== -1) {
+        } else if (qProduct.indexOf('seo') !== -1 || selectedItems.some(function (it) { return it.id === 'seo-google-maps'; })) {
           eventType = 'seo_quote';
-        } else if (qProduct.indexOf('marketing') !== -1) {
+        } else if (qProduct.indexOf('marketing') !== -1 || selectedItems.some(function (it) { return it.id === 'digital-growth'; })) {
           eventType = 'marketing_quote';
-        } else if (qType === 'service') {
+        } else if (qType === 'service' || selectedItems.length > 0) {
           eventType = 'service_quote';
         }
 
@@ -645,7 +643,7 @@
         ref.classList.remove('hidden');
       }
       var msg = $('#success-msg');
-      if (msg && q.business) msg.innerHTML = 'Our team will build a custom fleet bundle for <span class="font-bold text-azora-blue">' + esc(q.business) + '</span> and reach out shortly.';
+      if (msg && q.business) msg.innerHTML = 'Our team will build a tailored digital solution proposal for <span class="font-bold text-azora-blue">' + esc(q.business) + '</span> and reach out shortly.';
       var note = $('#success-email-note');
       if (note && q.email) { note.textContent = ' — we will contact you at ' + q.email; }
       var items = (q.items || []).map(function (id) { return ALL.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
@@ -654,22 +652,22 @@
         var total = items.reduce(function (s, p) { return s + money(p.lease); }, 0);
         summary.innerHTML =
           '<div class="flex items-center justify-between border-b border-azora-blue/8 px-6 py-4">' +
-            '<span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-azora-blue/50">Your Fleet Configuration</span>' +
+            '<span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-azora-blue/50">Your Selected Solutions</span>' +
             '<span class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-azora-blue/40">' + esc(q.locations || '1') + ' location' + (q.locations === '1' ? '' : 's') + '</span>' +
           '</div>' +
           '<ul class="divide-y divide-azora-blue/6">' +
             items.map(function (p) {
               return '<li class="flex items-center gap-4 px-6 py-3.5">' +
-                (p.image ? '<img src="' + imgSrc(p) + '" alt="" class="h-11 w-11 rounded-lg bg-azora-mist object-contain p-1.5" />' : '<span class="grid h-11 w-11 place-items-center rounded-lg bg-azora-mist text-azora-red">' + I(p.icon || 'box', 'h-5 w-5') + '</span>') +
+                '<span class="grid h-11 w-11 place-items-center rounded-lg bg-azora-mist text-azora-red">' + I(p.icon || 'box', 'h-5 w-5') + '</span>' +
                 '<div class="flex-1"><div class="text-sm font-bold">' + esc(p.name) + '</div>' +
                 '<div class="font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-azora-blue/40">' + esc(p.category) + '</div></div>' +
-                '<div class="font-heading text-[15px] font-extrabold text-azora-red">' + p.lease + '<span class="text-[11px] text-azora-blue/40">/mo</span></div></li>';
+                '<div class="font-heading text-[15px] font-extrabold text-azora-red">' + esc(p.lease || 'Custom') + '</div></li>';
             }).join('') +
           '</ul>' +
-          '<div class="flex items-center justify-between bg-azora-mist/70 px-6 py-4">' +
-            '<span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-azora-blue/55">Estimated Monthly Lease</span>' +
+          (total > 0 ? '<div class="flex items-center justify-between bg-azora-mist/70 px-6 py-4">' +
+            '<span class="font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-azora-blue/55">Estimated Monthly Plan Total</span>' +
             '<span class="font-heading text-2xl font-extrabold text-azora-red">$' + total.toFixed(2) + '<span class="text-sm text-azora-blue/45">/mo</span></span>' +
-          '</div>';
+          '</div>' : '');
         summary.classList.remove('hidden');
       }
     })();

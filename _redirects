@@ -7,27 +7,41 @@
 /google6438d683f2511e6a.html    /google6438d683f2511e6a.html  200
 /google6438d683f2511e6a         /google6438d683f2511e6a.html  200
 
-# Azora Solutions Clean URL Redirects & Rewrites (Netlify & Cloudflare)
-/hardware              /hardware.html         200
-/hardware/             /hardware.html         200
-/services              /services.html         200
-/services/             /services.html         200
-/plans                 /plans.html            200
-/plans/                /plans.html            200
-/plans-services        /plans-services.html   200
-/plans-services/       /plans-services.html   200
-/about                 /about.html            200
-/about/                /about.html            200
-/client-success        /client-success.html   200
-/client-success/       /client-success.html   200
-/get-a-quote           /get-a-quote.html      200
-/get-a-quote/          /get-a-quote.html      200
-/quote                 /quote.html            200
-/quote/                /quote.html            200
-/success               /success.html          200
-/success/              /success.html          200
-/admin-inventory       /admin-inventory.html  200
-/admin-inventory/      /admin-inventory.html  200
-/dashboard             /dashboard.html        200
-/dashboard/            /dashboard.html        200
+# Legacy POS & Duplicate Route Consolidation (301 Permanent Redirects)
+/hardware              /services             301!
+/hardware/             /services             301!
+/hardware.html         /services             301!
+/plans-services        /plans                301!
+/plans-services/       /plans                301!
+/plans-services.html   /plans                301!
+/quote                 /get-a-quote          301!
+/quote/                /get-a-quote          301!
+/quote.html            /get-a-quote          301!
 
+# Trailing-Slash Canonicalization (301)
+/services/             /services             301!
+/plans/                /plans                301!
+/about/                /about                301!
+/client-success/       /client-success       301!
+/get-a-quote/          /get-a-quote          301!
+/morrisville-nc/       /morrisville-nc       301!
+/resources/            /resources            301!
+
+# Azora Solutions Clean URL Rewrites (Netlify & Cloudflare)
+/services              /services.html        200
+/services/ai-front-office     /services/ai-front-office.html     200
+/services/custom-software     /services/custom-software.html     200
+/services/website-development /services/website-development.html 200
+/services/local-seo           /services/local-seo.html           200
+/services/digital-growth      /services/digital-growth.html      200
+/services/technical-support   /services/technical-support.html   200
+/plans                 /plans.html           200
+/about                 /about.html           200
+/client-success        /client-success.html  200
+/get-a-quote           /get-a-quote.html     200
+/morrisville-nc        /morrisville-nc.html  200
+/resources             /resources.html       200
+/resources/:slug       /resources/:slug.html 200
+/success               /success.html         200
+/admin-inventory       /admin-inventory.html 200
+/dashboard             /dashboard.html       200
