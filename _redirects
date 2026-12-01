@@ -18,15 +18,6 @@
 /quote/                /get-a-quote          301!
 /quote.html            /get-a-quote          301!
 
-# Trailing-Slash Canonicalization (301)
-/services/             /services             301!
-/plans/                /plans                301!
-/about/                /about                301!
-/client-success/       /client-success       301!
-/get-a-quote/          /get-a-quote          301!
-/morrisville-nc/       /morrisville-nc       301!
-/resources/            /resources            301!
-
 # Azora Solutions Clean URL Rewrites (Netlify & Cloudflare)
 /services              /services.html        200
 /services/ai-front-office     /services/ai-front-office.html     200

@@ -1,4 +1,4 @@
-/* Azora Solutions — services & plans shared data (POS hardware removed; pricing strictly preserved) */
+/* Azora Solutions — official services & plans shared data */
 window.AZ_DATA = {
   products: [],
   services: [

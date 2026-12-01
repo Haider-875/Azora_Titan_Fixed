@@ -90,49 +90,6 @@
   status = 301
   force = true
 
-# Trailing Slash Normalization (301)
-[[redirects]]
-  from = "/services/"
-  to = "/services"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/plans/"
-  to = "/plans"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/about/"
-  to = "/about"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/client-success/"
-  to = "/client-success"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/get-a-quote/"
-  to = "/get-a-quote"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/morrisville-nc/"
-  to = "/morrisville-nc"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/resources/"
-  to = "/resources"
-  status = 301
-  force = true
-
 # Clean Public Rewrites (200)
 [[redirects]]
   from = "/services"
