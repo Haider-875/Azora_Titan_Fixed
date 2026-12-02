@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Azora Solutions Logo">
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="#121B2C" stroke="#7DD3FC" stroke-width="2"/>
+  <path d="M32 13L50 49H40.6L32 30.2L23.4 49H14L32 13Z" fill="#FFFFFF"/>
+  <circle cx="32" cy="44" r="5" fill="#2469EB"/>
+</svg>
