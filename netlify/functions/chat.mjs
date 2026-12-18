@@ -128,9 +128,9 @@ export const AZORA_KNOWLEDGE = {
   ]
 };
 
-// Default Cloudflare Workers AI configuration
-const CF_DEFAULT_ACCOUNT_ID = 'e170edb3cd40ca17903aaa54eaa71c5e';
-const CF_DEFAULT_API_TOKEN = '';
+// Cloudflare Workers AI configuration.
+// Credentials come ONLY from environment variables (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN).
+// Never hard-code them here: this file is part of the deployed site.
 const CF_DEFAULT_MODEL = '@cf/meta/llama-3.1-8b-instruct';
 const CF_FALLBACK_MODEL = '@cf/google/gemma-7b-it';
 
@@ -551,8 +551,8 @@ export default async function handler(request) {
 
   cleanHistory.push({ role: 'user', content: userMessage });
 
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || CF_DEFAULT_ACCOUNT_ID;
-  const apiToken = process.env.CLOUDFLARE_API_TOKEN || CF_DEFAULT_API_TOKEN;
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || '';
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN || '';
   const model = process.env.CLOUDFLARE_AI_MODEL || CF_DEFAULT_MODEL;
 
   // 1. If streaming is requested and Cloudflare credentials exist
