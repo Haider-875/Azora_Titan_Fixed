@@ -596,6 +596,12 @@
   }
 
   /* ---------- AI Chatbot Concierge ---------- */
+  /* CHATBOT TEMPORARILY DISABLED.
+     This is the only place the chatbot is loaded: chatbot.js builds the widget
+     and loads chatbot.css itself, on every page that includes app.js.
+     To turn the chatbot back on, uncomment the block below (buildConcierge
+     function + the buildConcierge() call). Nothing else needs to change.
+
   function buildConcierge() {
     if (!document.getElementById('azora-chatbot-script')) {
       var s = document.createElement('script');
@@ -606,6 +612,7 @@
     }
   }
   buildConcierge();
+  */
   AZ.cAsk = function (q) {
     if (window.AZ && typeof window.AZ.openChatbot === 'function') {
       window.AZ.openChatbot(q);
