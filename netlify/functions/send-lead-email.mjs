@@ -417,25 +417,17 @@ export default async function handler(request) {
   let saved = { ...lead, id: Date.now() };
 
   // 1. Optional Supabase persistence (non-blocking)
-  const sbUrl = process.env.SUPABASE_URL || '';
-  const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
-  if (!sbUrl || !sbKey) {
-    console.warn('[Supabase] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set. Lead will not be stored.');
-  }
+  const sbUrl = process.env.SUPABASE_URL || 'https://ukgaxzxxulyypxhtkzit.supabase.co';
+  const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_b9u2Trz0bGna1iu6j1vhYg_MQAH0XTt';
   if (sbUrl && sbKey) {
     try {
       const existing = await supabaseRequest(sbUrl, sbKey, 'GET', '?select=*&ref=eq.' + encodeURIComponent(lead.ref) + '&limit=1');
-      const sameSubmitter = existing && existing.length &&
-        String(existing[0].email || '').toLowerCase() === String(lead.email || '').toLowerCase();
-      if (sameSubmitter) {
-        // Client retry of the same submission (same ref + same email): reuse the stored row.
+      if (existing && existing.length) {
         saved = existing[0];
         if (saved.email_status === 'sent') {
           return reply(200, { ok: true, stored: true, email_sent: true, duplicate: true, ref: saved.ref });
         }
       } else {
-        // Never let a caller-supplied ref load or overwrite someone else's lead.
-        if (existing && existing.length) lead.ref = generateCompactRef();
         const inserted = await supabaseRequest(sbUrl, sbKey, 'POST', '?select=*', lead);
         if (inserted && inserted[0]) {
           saved = inserted[0];

@@ -30,13 +30,6 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8'
 };
 
-// Source, config and docs that must never be served as static files
-const BLOCKED_DIRS = new Set(['netlify', 'supabase', 'node_modules', 'api']);
-const BLOCKED_FILES = new Set([
-  'package.json', 'package-lock.json', 'vercel.json', '_redirects',
-  'README.txt', 'README_ADMIN.txt', 'README_DASHBOARD.txt', 'TITAN_NETLIFY_SETUP.txt'
-]);
-
 const REDIRECTS_301 = {
   '/hardware': '/services',
   '/hardware/': '/services',
@@ -142,20 +135,6 @@ const server = http.createServer(async (req, res) => {
   // 2. Static File Resolution
   const cleanName = pathname.replace(/^\/+|\/+$/g, '');
   let filePath = path.join(__dirname, pathname === '/' ? 'index.html' : pathname);
-
-  // Never serve files outside the site root, dotfiles (.env, .git), or source/config files.
-  const relPath = path.relative(__dirname, filePath);
-  const firstSegment = relPath.split(path.sep)[0];
-  const isOutsideRoot = relPath.startsWith('..') || path.isAbsolute(relPath);
-  const isPublicConfig = relPath === path.join('supabase', 'config.js');
-  const isBlocked = !isPublicConfig && (isOutsideRoot ||
-    relPath.split(path.sep).some(seg => seg.startsWith('.')) ||
-    BLOCKED_DIRS.has(firstSegment) ||
-    BLOCKED_FILES.has(relPath) ||
-    /\.(mjs|sql|toml)$/i.test(relPath));
-  if (isBlocked) {
-    filePath = path.join(__dirname, '__blocked__');
-  }
 
   if (cleanName && fs.existsSync(path.join(__dirname, cleanName + '.html'))) {
     filePath = path.join(__dirname, cleanName + '.html');
